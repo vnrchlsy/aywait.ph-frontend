@@ -3,6 +3,10 @@
 import { useState } from 'react'
 import { publicEnv } from '@/lib/env'
 import { createBrowserSupabase } from '@/lib/supabase/client'
+import { Button } from '@/components/ui'
+
+const FIELD =
+  'mt-1 block min-h-11 w-full rounded-lg border border-line bg-bg px-3 py-2 font-normal text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue'
 
 export default function SignIn({ next = '/report' }: { next?: string }) {
   const [error, setError] = useState<string>()
@@ -38,34 +42,30 @@ export default function SignIn({ next = '/report' }: { next?: string }) {
 
   return (
     <div className="space-y-4">
-      <button
-        type="button"
-        onClick={google}
-        className="w-full rounded-lg bg-amber-500 px-4 py-3 font-semibold text-slate-900 hover:bg-amber-400"
-      >
+      <Button variant="primary" onClick={google} className="w-full">
         Continue with Google
-      </button>
-      <p className="text-sm text-slate-600">
+      </Button>
+      <p className="text-sm text-muted">
         You&apos;ll show up only as &quot;Passenger&quot;. Your name and email are never shown.
       </p>
       {devLogin && (
-        <form onSubmit={dev} className="space-y-2 rounded-lg border border-dashed border-slate-300 p-3">
-          <h2 className="text-sm font-semibold text-slate-700">Dev sign-in</h2>
-          <label className="block text-sm">
+        <form onSubmit={dev} className="space-y-2 rounded-xl border border-dashed border-line bg-surface p-3">
+          <h2 className="text-sm font-bold text-ink">Dev sign-in</h2>
+          <label className="block text-sm font-semibold text-ink">
             Email
-            <input name="email" type="email" required className="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+            <input name="email" type="email" required className={FIELD} />
           </label>
-          <label className="block text-sm">
+          <label className="block text-sm font-semibold text-ink">
             Password
-            <input name="password" type="password" required className="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+            <input name="password" type="password" required className={FIELD} />
           </label>
-          <button type="submit" disabled={busy} className="rounded bg-slate-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <Button type="submit" variant="ghost" disabled={busy}>
             Sign in
-          </button>
+          </Button>
         </form>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
