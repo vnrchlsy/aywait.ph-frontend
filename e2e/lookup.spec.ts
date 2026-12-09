@@ -25,6 +25,11 @@ test('each report links to a review request for that report', async ({ page }) =
   await expect(links.first()).toHaveAttribute('href', /^\/review\?plate=ABC1234&report=[0-9a-f-]{36}$/)
 })
 
+test('plate-count API rejects malformed encoding with 400', async ({ request }) => {
+  const res = await request.get('/api/plate-count/%25E0%25A4%25A')
+  expect(res.status()).toBe(400)
+})
+
 test('non-canonical plate URL redirects', async ({ page }) => {
   await page.goto('/plate/abc%201234')
   await expect(page).toHaveURL(/\/plate\/ABC1234$/)
