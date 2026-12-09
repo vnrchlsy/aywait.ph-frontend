@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test'
+
+test('searching a plate shows its public reports', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Plate number').fill('abc-1234')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/\/plate\/ABC1234$/)
+  await expect(page.getByText('3 reports')).toBeVisible()
+  await expect(page.getByText('Verified booking').first()).toBeVisible()
+  await expect(page.getByText('From a public post').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'View post' }).first()).toHaveAttribute(
+    'rel',
+    'noopener noreferrer nofollow',
+  )
+  await expect(page.getByRole('link', { name: 'Request a review' })).toHaveAttribute(
+    'href',
+    '/review?plate=ABC1234',
+  )
+})
+
+test('non-canonical plate URL redirects', async ({ page }) => {
+  await page.goto('/plate/abc%201234')
+  await expect(page).toHaveURL(/\/plate\/ABC1234$/)
+})
+
+test('plate with no reports shows empty copy and no verdict', async ({ page }) => {
+  await page.goto('/plate/NAA9012')
+  await expect(page.getByText('No reports for this plate yet')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(/safe/i)
+})
+
+test('pending reports are not public', async ({ page }) => {
+  await page.goto('/plate/DEF4321')
+  await expect(page.getByText('No reports for this plate yet')).toBeVisible()
+})
+
+test('invalid plates show an error with HTTP 200', async ({ page }) => {
+  for (const path of ['/plate/AB', '/plate/%F0%9F%98%80']) {
+    const res = await page.goto(path)
+    expect(res?.status()).toBe(200)
+    await expect(page.getByText('Enter a valid plate number')).toBeVisible()
+  }
+})
