@@ -30,8 +30,8 @@ async function queryReports(plate: string) {
   }[]
 }
 
-async function signInPassenger(page: Page) {
-  await page.goto('/report')
+async function signInPassenger(page: Page, url = '/report') {
+  await page.goto(url)
   await page.getByLabel('Email').fill('passenger@aywait.test')
   await page.getByLabel('Password').fill(devPassword())
   await page.getByRole('button', { name: 'Sign in' }).click()
@@ -80,4 +80,10 @@ test('non-image evidence is rejected inline', async ({ page }) => {
   await page.getByRole('button', { name: 'Submit report' }).click()
   await expect(page.getByText('Upload a PNG, JPG, WebP or HEIC screenshot')).toBeVisible()
   await expect(page.getByText('Your report is in review')).toHaveCount(0)
+})
+
+test('sign-in from a prefilled report link keeps the plate', async ({ page }) => {
+  await signInPassenger(page, '/report?plate=qwe-987')
+  await expect(page).toHaveURL(/\/report\?plate=QWE987$/)
+  await expect(page.getByLabel('Plate number')).toHaveValue('QWE987')
 })

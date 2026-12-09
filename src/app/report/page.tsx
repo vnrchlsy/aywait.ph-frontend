@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { connection } from 'next/server'
 import SignIn from '@/components/SignIn'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { normalizePlate } from '@/lib/plate'
 import { manilaToday } from '@/lib/schemas'
 import ReportForm from './ReportForm'
 
@@ -23,6 +24,7 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
   const { plate, error } = await searchParams
   const supabase = await createServerSupabase()
   const { data } = await supabase.auth.getUser()
+  const prefill = typeof plate === 'string' ? normalizePlate(plate) : null
 
   return (
     <>
@@ -36,7 +38,7 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
               Sign-in didn&apos;t work. Try again.
             </p>
           )}
-          <SignIn next="/report" />
+          <SignIn next={prefill ? `/report?plate=${prefill}` : '/report'} />
         </>
       )}
     </>
