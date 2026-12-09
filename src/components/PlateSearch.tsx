@@ -42,7 +42,7 @@ export default function PlateSearch({
         aria-describedby={error ? 'plate-error' : undefined}
       />
       {error && (
-        <p id="plate-error" role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">
+        <p id="plate-error" role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
           {error}
         </p>
       )}

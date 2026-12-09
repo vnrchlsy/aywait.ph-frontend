@@ -179,3 +179,42 @@ test('Tell a friend copies the site link when the share sheet is unavailable', a
   expect(text).not.toContain('QWE987')
   expect(new URL(text).pathname).toBe('/')
 })
+
+test('closing a started report asks Keep editing / Discard', async ({ page }) => {
+  await signInPassenger(page, '/report?plate=ABC1234')
+  await page.getByLabel('Move It').check({ force: true })
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByLabel('Summary').fill('Driver took a long detour.')
+
+  await page.getByRole('button', { name: 'Close' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Discard this report?' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Keep editing' })).toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(/\/report/)
+
+  await page.getByRole('button', { name: 'Close' }).click()
+  await dialog.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(/\/report/)
+  await expect(page.getByLabel('Summary')).toHaveValue('Driver took a long detour.')
+
+  await page.getByRole('button', { name: 'Close' }).click()
+  await dialog.getByRole('button', { name: 'Discard' }).click()
+  await expect(page).toHaveURL(/\/plate\/ABC1234$/)
+})
+
+test('closing an untouched report leaves without asking', async ({ page }) => {
+  await signInPassenger(page)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('the step 3 recap shows a formatted date', async ({ page }) => {
+  await signInPassenger(page)
+  await fillRide(page)
+  await fillWhatHappened(page)
+  await expect(page.getByText(/QWE 987 · Move It · [A-Z][a-z]{2} \d{1,2}, \d{4}/)).toBeVisible()
+})

@@ -1,17 +1,8 @@
 import Link from 'next/link'
 import { Card, SourceLabel, Tag } from '@/components/ui'
 import { CATEGORY_LABELS, PLATFORM_LABELS } from '@/lib/labels'
+import { formatDate } from '@/lib/formatDate'
 import type { PublicReport } from '@/lib/queries'
-
-export function formatDate(iso: string): string {
-  // incident_date is a plain date; parse as UTC to avoid timezone shifts.
-  return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-}
 
 function formatTime(time: string): string {
   const [h, m] = time.split(':').map(Number)

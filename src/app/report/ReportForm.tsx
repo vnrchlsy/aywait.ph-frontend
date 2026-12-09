@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Card, PlateInput, StepProgress, Tag } from '@/components/ui'
 import { CATEGORY_LABELS, PLATFORM_LABELS, type Platform, type ReportCategory } from '@/lib/labels'
+import { formatDate } from '@/lib/formatDate'
 import { newEvidencePath, validateEvidence } from '@/lib/evidence'
 import { normalizePlate } from '@/lib/plate'
 import { REPORT_STEPS, stepForField, validateReportStep, type StepIndex } from '@/lib/reportSteps'
@@ -42,6 +43,7 @@ export default function ReportForm({
   const [recap, setRecap] = useState<Recap>()
   const [error, setError] = useState<{ message: string; field?: string }>()
   const [busy, setBusy] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false)
 
   useEffect(() => {
     if (!mounted.current) {
@@ -61,8 +63,16 @@ export default function ReportForm({
     const file = fd.get('evidence')
     const summary = String(fd.get('summary') ?? '').trim()
     const dirty = summary !== '' || (file instanceof File && file.size > 0)
-    if (dirty && !window.confirm('Discard this report?')) return
+    if (dirty) {
+      setConfirmLeave(true)
+      return
+    }
     router.push(exitHref)
+  }
+
+  function keepEditing() {
+    setConfirmLeave(false)
+    headings.current[step]?.focus()
   }
 
   function goTo(next: StepIndex) {
@@ -159,7 +169,7 @@ export default function ReportForm({
 
   const fieldError = (f: string) =>
     error?.field === f ? (
-      <p role="alert" className="mt-1 text-sm font-semibold text-red-700 dark:text-red-400">
+      <p role="alert" className="mt-1 text-sm font-semibold text-red-700 dark:text-red-300">
         {error.message}
       </p>
     ) : null
@@ -177,6 +187,36 @@ export default function ReportForm({
           <span aria-hidden="true">✕</span>
         </Button>
       </div>
+
+      {confirmLeave && (
+        <div
+          role="alertdialog"
+          aria-labelledby="discard-title"
+          aria-describedby="discard-desc"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation()
+              keepEditing()
+            }
+          }}
+          className="rounded-2xl border-[1.5px] border-line bg-soft p-4"
+        >
+          <p id="discard-title" className="text-sm font-extrabold text-ink">
+            Discard this report?
+          </p>
+          <p id="discard-desc" className="mt-1 text-sm text-muted">
+            What you typed and any screenshot you picked will be lost.
+          </p>
+          <div className="mt-3 flex gap-3">
+            <Button variant="primary" className="flex-1" autoFocus onClick={keepEditing}>
+              Keep editing
+            </Button>
+            <Button variant="danger-quiet" className="flex-1" onClick={() => router.push(exitHref)}>
+              Discard
+            </Button>
+          </div>
+        </div>
+      )}
 
       <section hidden={step !== 0} className="space-y-4">
         <h2 ref={(el) => { headings.current[0] = el }} tabIndex={-1} className={h2}>
@@ -299,7 +339,7 @@ export default function ReportForm({
             <p className="mt-1 text-sm font-bold text-ink">
               {recap.plate.toUpperCase()}
               {recap.platform && ` · ${recap.platform}`}
-              {recap.date && ` · ${recap.date}`}
+              {recap.date && ` · ${formatDate(recap.date)}`}
             </p>
             <p className="mt-1 text-sm text-ink">{recap.categories.join(', ')}</p>
             <p className="mt-1 break-words text-sm text-muted">{recap.summary}</p>
@@ -316,7 +356,7 @@ export default function ReportForm({
       </section>
 
       {error && !error.field && (
-        <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
           {error.message}
         </p>
       )}

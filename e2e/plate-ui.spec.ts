@@ -39,3 +39,16 @@ test('the sticky bar stays at the viewport bottom and never covers footer links 
     .boundingBox()
   expect(lastReview!.y + lastReview!.height).toBeLessThanOrEqual(bar2!.y)
 })
+
+test('a plate of wide letters stays inside its border at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/plate/WWWWWWWW')
+  const plate = page.getByRole('heading', { level: 1 }).getByRole('img')
+  await expect(plate).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  const overflow = await plate.evaluate((el) => {
+    const text = el.querySelector('[aria-hidden]:last-child') as HTMLElement
+    return text.scrollWidth - text.clientWidth
+  })
+  expect(overflow).toBeLessThanOrEqual(0)
+})

@@ -34,7 +34,7 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
         <>
           <p className="text-ink">Sign in to report a ride. You&apos;ll need your booking screenshot.</p>
           {error === 'signin' && (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
               Sign-in didn&apos;t work. Try again.
             </p>
           )}
