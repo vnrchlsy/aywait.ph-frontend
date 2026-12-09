@@ -40,6 +40,9 @@ test('plate with no reports shows empty copy and no verdict', async ({ page }) =
   await page.goto('/plate/NAA9012')
   await expect(page.getByText('No reports yet')).toBeVisible()
   await expect(page.locator('body')).not.toContainText(/clean/i)
+  // The only allowed "safe" is the disclaimer itself; nothing else may call the driver safe.
+  const text = (await page.locator('body').innerText()).replace(/doesn't mean the driver is safe/i, '')
+  expect(text).not.toMatch(/\bsafe\b/i)
 })
 
 test('pending reports are not public', async ({ page }) => {

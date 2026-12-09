@@ -106,12 +106,14 @@ test.describe('verdict banner', () => {
     )
   })
 
-  test('never says Clean or VERIFIED', async ({ page }) => {
+  test('never says Clean, Safe or VERIFIED', async ({ page }) => {
     for (const p of PLATES) {
       await page.goto(`/plate/${p}`)
       await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
       const text = await page.locator('body').innerText()
       expect(text).not.toMatch(/clean/i)
+      // Strip the allowed disclaimer, then nothing may call the driver safe.
+      expect(text.replace(/doesn't mean the driver is safe/i, '')).not.toMatch(/\bsafe\b/i)
       expect(text).not.toMatch(/\bVERIFIED\b/)
     }
   })
