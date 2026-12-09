@@ -34,6 +34,7 @@ describe('notifyTelegram', () => {
     expect(f).toHaveBeenCalledTimes(1)
     const [url, init] = f.mock.calls[0]
     expect(url).toBe('https://api.telegram.org/bottok/sendMessage')
+    expect(init.signal).toBeInstanceOf(AbortSignal)
     expect(JSON.parse(init.body)).toEqual({ chat_id: '42', text: 'hi' })
   })
 

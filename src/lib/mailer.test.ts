@@ -37,7 +37,7 @@ describe('sendMail', () => {
     vi.stubEnv('SMTP_FROM', 'AyWait PH <no-reply@aywait.local>')
     sendMailMock.mockResolvedValue({})
     await sendMail({ to: 'a@b.co', subject: 's', text: 't' })
-    expect(createTransportMock).toHaveBeenCalledWith({ host: '127.0.0.1', port: 54325, secure: false })
+    expect(createTransportMock).toHaveBeenCalledWith({ host: '127.0.0.1', port: 54325, secure: false, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 10_000 })
     expect(sendMailMock).toHaveBeenCalledWith({ from: 'AyWait PH <no-reply@aywait.local>', to: 'a@b.co', subject: 's', text: 't' })
   })
 
@@ -49,6 +49,6 @@ describe('sendMail', () => {
     vi.stubEnv('SMTP_FROM', 'x@example.com')
     sendMailMock.mockRejectedValue(new Error('boom'))
     await expect(sendMail({ to: 'a@b.co', subject: 's', text: 't' })).rejects.toThrow('boom')
-    expect(createTransportMock).toHaveBeenCalledWith({ host: 'smtp.example.com', port: 465, secure: true, auth: { user: 'u', pass: 'p' } })
+    expect(createTransportMock).toHaveBeenCalledWith({ host: 'smtp.example.com', port: 465, secure: true, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 10_000, auth: { user: 'u', pass: 'p' } })
   })
 })

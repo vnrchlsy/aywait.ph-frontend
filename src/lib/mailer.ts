@@ -11,6 +11,9 @@ export async function sendMail(msg: MailMessage): Promise<void> {
     host,
     port,
     secure: port === 465,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
     ...(user && pass ? { auth: { user, pass } } : {}),
   })
   await transport.sendMail({ from, to: msg.to, subject: msg.subject, text: msg.text })

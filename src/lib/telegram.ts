@@ -8,6 +8,7 @@ export async function notifyTelegram(text: string, fetchImpl: typeof fetch = fet
   try {
     const res = await fetchImpl(`https://api.telegram.org/bot${telegramBotToken}/sendMessage`, {
       method: 'POST',
+      signal: AbortSignal.timeout(5000),
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ chat_id: telegramChatId, text }),
     })
