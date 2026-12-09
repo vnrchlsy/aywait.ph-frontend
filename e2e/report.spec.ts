@@ -87,3 +87,12 @@ test('sign-in from a prefilled report link keeps the plate', async ({ page }) =>
   await expect(page).toHaveURL(/\/report\?plate=QWE987$/)
   await expect(page.getByLabel('Plate number')).toHaveValue('QWE987')
 })
+
+test('signed-in passenger can sign out from the header', async ({ page }) => {
+  await signInPassenger(page)
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
+  await page.goto('/report')
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
