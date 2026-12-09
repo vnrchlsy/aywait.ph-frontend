@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test'
 test('searching a plate shows its public reports', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Plate number').fill('abc-1234')
-  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('button', { name: 'Check' }).click()
+  await expect(page.getByRole('banner').getByText('PH', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/plate\/ABC1234$/)
   await expect(page.getByText('3 reports')).toBeVisible()
   await expect(page.getByText('Verified booking').first()).toBeVisible()

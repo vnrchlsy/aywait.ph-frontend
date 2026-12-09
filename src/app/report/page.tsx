@@ -10,9 +10,9 @@ export const metadata = { title: 'Report a ride · AyWait PH' }
 
 export default function ReportPage({ searchParams }: PageProps<'/report'>) {
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Report a ride</h1>
-      <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+    <div className="mx-auto w-full max-w-md space-y-4">
+      <h1 className="sr-only">Report a ride</h1>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <ReportBody searchParams={searchParams} />
       </Suspense>
     </div>
@@ -29,12 +29,12 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
   return (
     <>
       {data.user ? (
-        <ReportForm userId={data.user.id} today={manilaToday()} defaultPlate={typeof plate === 'string' ? plate : ''} />
+        <ReportForm userId={data.user.id} today={manilaToday()} defaultPlate={prefill ?? (typeof plate === 'string' ? plate : '')} />
       ) : (
         <>
-          <p className="text-slate-700">Sign in to report a ride. You&apos;ll need your booking screenshot.</p>
+          <p className="text-ink">Sign in to report a ride. You&apos;ll need your booking screenshot.</p>
           {error === 'signin' && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
               Sign-in didn&apos;t work. Try again.
             </p>
           )}

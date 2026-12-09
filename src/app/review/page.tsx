@@ -10,8 +10,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export default function ReviewPage({ searchParams }: PageProps<'/review'>) {
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Request a review</h1>
-      <Suspense fallback={<p className="text-slate-600">Loading…</p>}>
+      <h1 className="text-2xl font-extrabold text-ink">Request a review</h1>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <ReviewBody searchParams={searchParams} />
       </Suspense>
     </div>
@@ -26,11 +26,11 @@ async function ReviewBody({ searchParams }: { searchParams: PageProps<'/review'>
 
   return (
     <>
-      <p className="text-slate-700">
+      <p className="text-ink">
         Think a plate is wrong or a report is false? Tell us and we&apos;ll look into it.
       </p>
-      {plateValue && <p className="font-mono text-lg font-semibold">{plateValue}</p>}
-      {reportId && <p className="text-sm text-slate-600">About one report</p>}
+      {plateValue && <p className="text-lg font-black tracking-wider text-ink">{plateValue}</p>}
+      {reportId && <p className="text-sm text-muted">About one report</p>}
       <ReviewForm
         defaultPlate={plateValue}
         reportId={reportId}

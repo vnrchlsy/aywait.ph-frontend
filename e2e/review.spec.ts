@@ -39,7 +39,7 @@ test('widget re-renders after client-side navigation away from and back to /revi
   await expect(reviewForm(page).getByLabel('Plate number')).toHaveValue('ABC1234')
 
   // Leave via a client-side link (api.js stays loaded), then come back client-side.
-  await page.getByRole('link', { name: 'About' }).click()
+  await page.getByRole('contentinfo').getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about$/)
   await page.evaluate(() => {
     const next = (window as unknown as { next: { router: { push: (href: string) => void } } }).next

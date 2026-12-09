@@ -8,7 +8,7 @@ import { buildShareMessage } from '@/lib/share'
 
 const PLATFORMS = Object.keys(PLATFORM_LABELS) as Platform[]
 
-export default function ShareTrip() {
+function ShareTripForm() {
   const [plateInput, setPlateInput] = useState('')
   const [platform, setPlatform] = useState<Platform | ''>('')
   const [destination, setDestination] = useState('')
@@ -69,20 +69,16 @@ export default function ShareTrip() {
     }
   }
 
-  const field = 'w-full rounded-lg border border-slate-300 px-3 py-3'
+  const field = 'w-full rounded-lg border border-line bg-surface text-ink px-3 py-3'
 
   return (
     <form
       onSubmit={onSubmit}
       noValidate
-      className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+      className="space-y-3 border-t border-line p-4"
     >
-      <h2 className="text-lg font-semibold">Share my trip</h2>
-      <p className="text-sm text-slate-600">
-        Send your plate and destination to someone you trust before you ride.
-      </p>
       <div>
-        <label htmlFor="share-plate" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="share-plate" className="block text-sm font-medium text-ink">
           Plate of your ride
         </label>
         <input
@@ -97,7 +93,7 @@ export default function ShareTrip() {
         />
       </div>
       <div>
-        <label htmlFor="share-app" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="share-app" className="block text-sm font-medium text-ink">
           App (optional)
         </label>
         <select
@@ -115,7 +111,7 @@ export default function ShareTrip() {
         </select>
       </div>
       <div>
-        <label htmlFor="share-destination" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="share-destination" className="block text-sm font-medium text-ink">
           Destination (optional)
         </label>
         <input
@@ -130,20 +126,48 @@ export default function ShareTrip() {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-amber-500 px-4 py-3 font-semibold text-slate-900 hover:bg-amber-400 disabled:opacity-60"
+        className="min-h-11 rounded-xl bg-blue px-4 py-3 font-extrabold text-white disabled:opacity-60 dark:text-plate-ink"
       >
         Share alert
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
       {copied && (
-        <p role="status" className="text-sm text-green-800">
+        <p role="status" className="text-sm text-ink">
           Copied. Paste it in Messenger or SMS.
         </p>
       )}
     </form>
+  )
+}
+
+export default function ShareTrip() {
+  return (
+    <details className="group rounded-2xl border border-line bg-surface">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block font-extrabold text-ink">Share my trip</span>
+          <span className="block text-sm text-muted">
+            Send your plate and destination to someone you trust before you ride.
+          </span>
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 8l5 5 5-5" />
+        </svg>
+      </summary>
+      <ShareTripForm />
+    </details>
   )
 }

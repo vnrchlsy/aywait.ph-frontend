@@ -1,15 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button, Card, PlateInput, StepProgress, Tag } from '@/components/ui'
 import { CATEGORY_LABELS, PLATFORM_LABELS, type Platform, type ReportCategory } from '@/lib/labels'
+import { formatDate } from '@/lib/formatDate'
 import { newEvidencePath, validateEvidence } from '@/lib/evidence'
+import { normalizePlate } from '@/lib/plate'
+import { REPORT_STEPS, stepForField, validateReportStep, type StepIndex } from '@/lib/reportSteps'
 import { parseReportForm } from '@/lib/schemas'
 import { createBrowserSupabase } from '@/lib/supabase/client'
 import { submitReport } from './actions'
 
-const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
+const field =
+  'mt-1 block min-h-11 w-full rounded-xl border-[1.5px] border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue'
+const labelCls = 'block text-sm font-bold text-ink'
+const choice =
+  'inline-flex min-h-11 cursor-pointer items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue'
+const srOnly = 'sr-only'
 
 const UPLOAD_ERROR = "Couldn't upload the screenshot. Check your connection and try again."
+
+type Recap = { plate: string; platform: string; date: string; categories: string[]; summary: string }
 
 export default function ReportForm({
   userId,
@@ -20,10 +32,86 @@ export default function ReportForm({
   defaultPlate: string
   today: string
 }) {
+  const router = useRouter()
+  const formRef = useRef<HTMLFormElement>(null)
+  const headings = useRef<(HTMLHeadingElement | null)[]>([])
+  const mounted = useRef(false)
+  const [step, setStep] = useState<StepIndex>(0)
+  const [platform, setPlatform] = useState('')
+  const [categories, setCategories] = useState<string[]>([])
   const [summaryLen, setSummaryLen] = useState(0)
+  const [recap, setRecap] = useState<Recap>()
   const [error, setError] = useState<{ message: string; field?: string }>()
-  const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    headings.current[step]?.focus()
+  }, [step])
+
+  const exitHref = (() => {
+    const p = normalizePlate(defaultPlate)
+    return p ? `/plate/${p}` : '/'
+  })()
+
+  function leave() {
+    const fd = new FormData(formRef.current ?? undefined)
+    const file = fd.get('evidence')
+    const summary = String(fd.get('summary') ?? '').trim()
+    const dirty = summary !== '' || (file instanceof File && file.size > 0)
+    if (dirty) {
+      setConfirmLeave(true)
+      return
+    }
+    router.push(exitHref)
+  }
+
+  function keepEditing() {
+    setConfirmLeave(false)
+    headings.current[step]?.focus()
+  }
+
+  function goTo(next: StepIndex) {
+    if (next === 2 && formRef.current) {
+      const fd = new FormData(formRef.current)
+      setRecap({
+        plate: String(fd.get('plate') ?? ''),
+        platform: PLATFORM_LABELS[String(fd.get('platform')) as Platform] ?? '',
+        date: String(fd.get('incidentDate') ?? ''),
+        categories: fd.getAll('categories').map((c) => CATEGORY_LABELS[c as ReportCategory] ?? String(c)),
+        summary: String(fd.get('summary') ?? ''),
+      })
+    }
+    setStep(next)
+  }
+
+  function next() {
+    if (!formRef.current || step >= 2) return
+    setError(undefined)
+    const res = validateReportStep(step, new FormData(formRef.current))
+    if (!res.ok) {
+      setError({ message: res.message, field: res.field })
+      return
+    }
+    goTo((step + 1) as StepIndex)
+  }
+
+  function back() {
+    setError(undefined)
+    if (step > 0) goTo((step - 1) as StepIndex)
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
+    if (e.key !== 'Enter' || step >= 2) return
+    const t = e.target as HTMLElement
+    if (t instanceof HTMLTextAreaElement || t instanceof HTMLButtonElement || t instanceof HTMLAnchorElement) return
+    e.preventDefault()
+    next()
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -33,21 +121,26 @@ export default function ReportForm({
     const parsed = parseReportForm(fd)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
-      setError({ message: issue.message, field: String(issue.path[0] ?? '') })
+      const f = String(issue.path[0] ?? '')
+      setError({ message: issue.message, field: f })
+      goTo(stepForField(f))
       return
     }
     const file = fd.get('evidence')
     fd.delete('evidence')
     if (!(file instanceof File) || file.size === 0) {
       setError({ message: 'Attach your booking screenshot', field: 'evidence' })
+      goTo(2)
       return
     }
     const msg = validateEvidence(file)
     if (msg) {
       setError({ message: msg, field: 'evidence' })
+      goTo(2)
       return
     }
     setBusy(true)
+    let sent = false
     try {
       // Upload straight to Storage so the Server Action body stays small.
       const path = newEvidencePath(userId, file.type)
@@ -60,127 +153,228 @@ export default function ReportForm({
       }
       fd.set('evidence_path', path)
       const res = await submitReport(fd)
-      if (res.ok) setDone(true)
-      else setError({ message: res.error, field: res.field })
+      if (res.ok) {
+        sent = true
+        router.replace(`/report/sent?plate=${normalizePlate(String(fd.get('plate') ?? '')) ?? ''}`)
+      } else {
+        setError({ message: res.error, field: res.field })
+        goTo(stepForField(res.field))
+      }
     } catch {
       setError({ message: "Couldn't submit your report. Try again." })
     } finally {
-      setBusy(false)
+      if (!sent) setBusy(false)
     }
-  }
-
-  if (done) {
-    return (
-      <p role="status" className="rounded-lg bg-green-50 p-4 text-green-900">
-        Thanks. Your report is in review.
-      </p>
-    )
   }
 
   const fieldError = (f: string) =>
     error?.field === f ? (
-      <p role="alert" className="mt-1 text-sm text-red-700">
+      <p role="alert" className="mt-1 text-sm font-semibold text-red-700 dark:text-red-300">
         {error.message}
       </p>
     ) : null
 
+  const meta = REPORT_STEPS[step]
+  const h2 = 'text-2xl font-extrabold text-ink focus:outline-none'
+
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <label className="block text-sm font-medium">
-        App
-        <select name="platform" required defaultValue="" className={input}>
-          <option value="" disabled>
-            Choose the app
-          </option>
-          {(Object.keys(PLATFORM_LABELS) as Platform[]).map((p) => (
-            <option key={p} value={p}>
-              {PLATFORM_LABELS[p]}
-            </option>
-          ))}
-        </select>
-        {fieldError('platform')}
-      </label>
-
-      <label className="block text-sm font-medium">
-        Plate number
-        <input name="plate" required maxLength={12} defaultValue={defaultPlate} autoComplete="off" className={`${input} uppercase`} />
-        {fieldError('plate')}
-      </label>
-
-      <div className="flex gap-3">
-        <label className="block flex-1 text-sm font-medium">
-          Date of ride
-          <input name="incidentDate" type="date" required defaultValue={today} max={today} className={input} />
-          {fieldError('incidentDate')}
-        </label>
-        <label className="block flex-1 text-sm font-medium">
-          Time (optional)
-          <input name="incidentTime" type="time" className={input} />
-          {fieldError('incidentTime')}
-        </label>
+    <form ref={formRef} onSubmit={onSubmit} onKeyDown={onKeyDown} className="space-y-5" noValidate>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <StepProgress step={step + 1} total={REPORT_STEPS.length} name={meta.name} />
+        </div>
+        <Button variant="ghost" aria-label="Close" className="!px-0 w-11 shrink-0" onClick={leave}>
+          <span aria-hidden="true">✕</span>
+        </Button>
       </div>
 
-      <fieldset>
-        <legend className="text-sm font-medium">What happened?</legend>
-        <div className="mt-1 grid grid-cols-2 gap-2">
-          {(Object.keys(CATEGORY_LABELS) as ReportCategory[]).map((c) => (
-            <label key={c} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="categories" value={c} />
-              {CATEGORY_LABELS[c]}
-            </label>
-          ))}
+      {confirmLeave && (
+        <div
+          role="alertdialog"
+          aria-labelledby="discard-title"
+          aria-describedby="discard-desc"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation()
+              keepEditing()
+            }
+          }}
+          className="rounded-2xl border-[1.5px] border-line bg-soft p-4"
+        >
+          <p id="discard-title" className="text-sm font-extrabold text-ink">
+            Discard this report?
+          </p>
+          <p id="discard-desc" className="mt-1 text-sm text-muted">
+            What you typed and any screenshot you picked will be lost.
+          </p>
+          <div className="mt-3 flex gap-3">
+            <Button variant="primary" className="flex-1" autoFocus onClick={keepEditing}>
+              Keep editing
+            </Button>
+            <Button variant="danger-quiet" className="flex-1" onClick={() => router.push(exitHref)}>
+              Discard
+            </Button>
+          </div>
         </div>
-        {fieldError('categories')}
-      </fieldset>
+      )}
 
-      <label className="block text-sm font-medium">
-        Area (optional)
-        <input name="area" maxLength={80} className={input} />
-        {fieldError('area')}
-      </label>
+      <section hidden={step !== 0} className="space-y-4">
+        <h2 ref={(el) => { headings.current[0] = el }} tabIndex={-1} className={h2}>
+          {REPORT_STEPS[0].title}
+        </h2>
+        <label className={labelCls}>
+          Plate number
+          <PlateInput
+            name="plate"
+            maxLength={12}
+            defaultValue={defaultPlate}
+            className="mt-1 text-[clamp(1.25rem,7vw,2rem)]"
+          />
+          {fieldError('plate')}
+        </label>
 
-      <label className="block text-sm font-medium">
-        Summary
-        <textarea
-          name="summary"
-          rows={4}
-          maxLength={500}
-          required
-          onChange={(e) => setSummaryLen(e.target.value.length)}
-          className={input}
-        />
-        <span className="mt-1 flex justify-between text-xs font-normal text-slate-600">
-          <span>No names, phone numbers or addresses</span>
-          <span>{summaryLen}/500</span>
-        </span>
-        {fieldError('summary')}
-      </label>
+        <fieldset>
+          <legend className={labelCls}>App</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {(Object.keys(PLATFORM_LABELS) as Platform[]).map((p) => (
+              <label key={p} className={choice}>
+                <input
+                  type="radio"
+                  name="platform"
+                  value={p}
+                  checked={platform === p}
+                  onChange={() => setPlatform(p)}
+                  className={srOnly}
+                />
+                <Tag selected={platform === p}>{PLATFORM_LABELS[p]}</Tag>
+              </label>
+            ))}
+          </div>
+          {fieldError('platform')}
+        </fieldset>
 
-      <label className="block text-sm font-medium">
-        Booking screenshot
-        <input name="evidence" type="file" accept="image/png,image/jpeg,image/webp,image/heic" className={input} />
+        <div className="flex gap-3">
+          <label className={`${labelCls} min-w-0 flex-1`}>
+            Date of the ride
+            <input name="incidentDate" type="date" defaultValue={today} max={today} className={field} />
+            {fieldError('incidentDate')}
+          </label>
+          <label className={`${labelCls} min-w-0 flex-1`}>
+            Time (optional)
+            <input name="incidentTime" type="time" className={field} />
+            {fieldError('incidentTime')}
+          </label>
+        </div>
+
+        <label className={labelCls}>
+          Area (optional)
+          <input name="area" maxLength={80} className={field} />
+          {fieldError('area')}
+        </label>
+      </section>
+
+      <section hidden={step !== 1} className="space-y-4">
+        <h2 ref={(el) => { headings.current[1] = el }} tabIndex={-1} className={h2}>
+          {REPORT_STEPS[1].title}
+        </h2>
+        <fieldset>
+          <legend className={labelCls}>Choose all that apply</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {(Object.keys(CATEGORY_LABELS) as ReportCategory[]).map((c) => (
+              <label key={c} className={choice}>
+                <input
+                  type="checkbox"
+                  name="categories"
+                  value={c}
+                  checked={categories.includes(c)}
+                  onChange={(e) =>
+                    setCategories((prev) => (e.target.checked ? [...prev, c] : prev.filter((x) => x !== c)))
+                  }
+                  className={srOnly}
+                />
+                <Tag selected={categories.includes(c)}>{CATEGORY_LABELS[c]}</Tag>
+              </label>
+            ))}
+          </div>
+          {fieldError('categories')}
+        </fieldset>
+
+        <label className={labelCls}>
+          Summary
+          <textarea
+            name="summary"
+            rows={5}
+            maxLength={500}
+            onChange={(e) => setSummaryLen(e.target.value.length)}
+            className={field}
+          />
+          <span className="mt-1 flex justify-between gap-2 text-xs font-normal text-muted">
+            <span>Stick to what happened. No names or numbers.</span>
+            <span>{summaryLen} / 500</span>
+          </span>
+          {fieldError('summary')}
+        </label>
+      </section>
+
+      <section hidden={step !== 2} className="space-y-4">
+        <h2 ref={(el) => { headings.current[2] = el }} tabIndex={-1} className={h2}>
+          {REPORT_STEPS[2].title}
+        </h2>
+        <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-surface p-4 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue">
+          <span className="block text-sm font-bold text-ink">Booking screenshot</span>
+          <input
+            name="evidence"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/heic"
+            className="mt-2 block w-full min-w-0 text-sm text-ink"
+          />
+          <span className="mt-2 block text-xs text-muted">PNG, JPG, WEBP or HEIC · up to 5 MB</span>
+          <span className="block text-xs text-muted">Only the moderator sees it. It&apos;s never shown publicly.</span>
+        </label>
         {fieldError('evidence')}
-      </label>
 
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="attested" className="mt-1" />
-        <span>I confirm this report is true and based on my own ride.</span>
-      </label>
-      {fieldError('attested')}
+        {recap && (
+          <Card>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted">Your report</p>
+            <p className="mt-1 text-sm font-bold text-ink">
+              {recap.plate.toUpperCase()}
+              {recap.platform && ` · ${recap.platform}`}
+              {recap.date && ` · ${formatDate(recap.date)}`}
+            </p>
+            <p className="mt-1 text-sm text-ink">{recap.categories.join(', ')}</p>
+            <p className="mt-1 break-words text-sm text-muted">{recap.summary}</p>
+          </Card>
+        )}
+
+        <div>
+          <label className="flex min-h-11 items-start gap-2 text-sm text-ink">
+            <input type="checkbox" name="attested" className="mt-1 size-5 shrink-0 accent-blue" />
+            <span>I confirm this report is true and based on my own ride.</span>
+          </label>
+          {fieldError('attested')}
+        </div>
+      </section>
 
       {error && !error.field && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
           {error.message}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="w-full rounded-lg bg-amber-500 px-4 py-3 font-semibold text-slate-900 hover:bg-amber-400 disabled:opacity-60"
-      >
-        {busy ? 'Submitting…' : 'Submit report'}
-      </button>
+      <div className="flex gap-3">
+        <Button variant="ghost" className="flex-1" onClick={step === 0 ? leave : back}>
+          {step === 0 ? 'Cancel' : 'Back'}
+        </Button>
+        {step < 2 ? (
+          <Button variant="primary" type="button" className="flex-1" onClick={next}>
+            Next
+          </Button>
+        ) : (
+          <Button variant="report" type="submit" className="flex-1" disabled={busy}>
+            {busy ? 'Sending…' : 'Send report'}
+          </Button>
+        )}
+      </div>
     </form>
   )
 }
