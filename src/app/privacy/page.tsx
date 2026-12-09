@@ -1,0 +1,48 @@
+export const metadata = { title: 'Privacy notice · AyWait PH' }
+
+export default function PrivacyPage() {
+  return (
+    <div className="space-y-4 text-slate-700">
+      <h1 className="text-2xl font-bold text-slate-900">Privacy notice</h1>
+      <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        Draft — last updated December 9, 2026.
+      </p>
+      <p>
+        This explains what AyWait collects and why, in line with the Data Privacy Act of 2012
+        (RA 10173).
+      </p>
+
+      <h2 className="text-lg font-semibold text-slate-900">What we collect</h2>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>
+          Your Google account email, when you sign in to submit a report. We don&apos;t store your
+          name or photo.
+        </li>
+        <li>What you write in a report: plate, app, date, time, area, categories and summary.</li>
+        <li>The booking screenshot you upload with a report.</li>
+        <li>The message and contact email you give when you request a review.</li>
+      </ul>
+      <p>Checking a plate needs no sign-in.</p>
+
+      <h2 className="text-lg font-semibold text-slate-900">Who sees it</h2>
+      <p>
+        Once approved, a report&apos;s plate, app, date, categories and summary are public. You
+        appear only as &ldquo;Passenger&rdquo;. Your email, your booking screenshot and review
+        request emails are seen only by the moderator and are never shown publicly.
+      </p>
+
+      <h2 className="text-lg font-semibold text-slate-900">How long we keep it</h2>
+      <p>
+        Reports stay up unless removed. Removed reports are hidden from the public. You can ask
+        for your data to be deleted by emailing{' '}
+        <a href="mailto:hello@aywait.ph" className="text-amber-700 underline">hello@aywait.ph</a>.
+      </p>
+
+      <h2 className="text-lg font-semibold text-slate-900">Your rights</h2>
+      <p>
+        Under RA 10173 you may ask to see, correct or delete the personal data we hold about you.
+        Use the email above.
+      </p>
+    </div>
+  )
+}
