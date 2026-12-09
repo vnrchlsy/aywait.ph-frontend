@@ -1,6 +1,8 @@
 import Link from 'next/link'
 
-export const metadata = { title: 'Terms of use · AyWait PH' }
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Terms of use · AyWait PH' }
 
 export default function TermsPage() {
   return (

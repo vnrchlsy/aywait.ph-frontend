@@ -1,4 +1,6 @@
-export const metadata = { title: 'Privacy notice · AyWait PH' }
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Privacy notice · AyWait PH' }
 
 export default function PrivacyPage() {
   return (
@@ -8,7 +10,7 @@ export default function PrivacyPage() {
         Draft — last updated December 9, 2026.
       </p>
       <p>
-        This explains what AyWait collects and why, in line with the Data Privacy Act of 2012
+        This explains what AyWait collects and why, under the Data Privacy Act of 2012
         (RA 10173).
       </p>
 
@@ -20,22 +22,31 @@ export default function PrivacyPage() {
         </li>
         <li>What you write in a report: plate, app, date, time, area, categories and summary.</li>
         <li>The booking screenshot you upload with a report.</li>
-        <li>The message and contact email you give when you request a review.</li>
+        <li>The plate, reason, message and contact email you give when you request a review.</li>
       </ul>
       <p>Checking a plate needs no sign-in.</p>
 
       <h2 className="text-lg font-semibold text-slate-900">Who sees it</h2>
       <p>
-        Once approved, a report&apos;s plate, app, date, categories and summary are public. You
-        appear only as &ldquo;Passenger&rdquo;. Your email, your booking screenshot and review
+        Once approved, a report&apos;s plate, app, date, time (when given), area, categories and
+        summary are public. The area is free text you write, so don&apos;t put personal details
+        in it. You appear only as &ldquo;Passenger&rdquo;. Your email, your booking screenshot and review
         request emails are seen only by the moderator and are never shown publicly.
       </p>
 
       <h2 className="text-lg font-semibold text-slate-900">How long we keep it</h2>
       <p>
-        Reports stay up unless removed. Removed reports are hidden from the public. You can ask
-        for your data to be deleted by emailing{' '}
+        Reports stay up unless removed. Removed reports are hidden from the public but kept in the
+        moderator&apos;s records. To ask for your data to be deleted, email{' '}
         <a href="mailto:hello@aywait.ph" className="text-amber-700 underline">hello@aywait.ph</a>.
+        We will remove your report from public view and delete your account email and any
+        screenshot you uploaded.
+      </p>
+
+      <h2 className="text-lg font-semibold text-slate-900">Services we use</h2>
+      <p>
+        Supabase (database and storage), Vercel (hosting), Google (sign-in) and Cloudflare
+        Turnstile (bot check on the review form) process data for us.
       </p>
 
       <h2 className="text-lg font-semibold text-slate-900">Your rights</h2>

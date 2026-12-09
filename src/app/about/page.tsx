@@ -1,6 +1,8 @@
 import Link from 'next/link'
 
-export const metadata = { title: 'About · AyWait PH' }
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'About · AyWait PH' }
 
 export default function AboutPage() {
   return (
@@ -8,7 +10,7 @@ export default function AboutPage() {
       <h1 className="text-2xl font-bold text-slate-900">About AyWait</h1>
       <p>
         AyWait is a place to check a ride-hailing plate before you get on. Type a plate and see
-        what passengers have reported about it. <em>Pause muna bago sumakay.</em>
+        what has been reported about it. <em>Pause muna bago sumakay.</em>
       </p>
 
       <h2 className="text-lg font-semibold text-slate-900">Where reports come from</h2>
