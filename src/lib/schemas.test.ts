@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { manilaToday, reportInputSchema, validateEvidence } from './schemas'
+import { manilaToday, reportInputSchema, reviewRequestSchema, validateEvidence } from './schemas'
 
 const valid = {
   platform: 'angkas',
@@ -46,5 +46,27 @@ describe('validateEvidence', () => {
   })
   it('accepts 1 MB png', () => {
     expect(validateEvidence({ type: 'image/png', size: 1024 * 1024 })).toBeNull()
+  })
+})
+
+describe('reviewRequestSchema', () => {
+  const valid = {
+    plate: 'ABC1234',
+    reason: 'wrong_plate',
+    message: 'This is not my plate.',
+    contactEmail: 'driver@example.com',
+  }
+  it('accepts a valid request', () => {
+    expect(reviewRequestSchema.safeParse(valid).success).toBe(true)
+  })
+  it('rejects a bad email', () => {
+    expect(reviewRequestSchema.safeParse({ ...valid, contactEmail: 'nope' }).success).toBe(false)
+  })
+  it('rejects a 1001-char message', () => {
+    expect(reviewRequestSchema.safeParse({ ...valid, message: 'a'.repeat(1001) }).success).toBe(false)
+  })
+  it('rejects an empty message and an unknown reason', () => {
+    expect(reviewRequestSchema.safeParse({ ...valid, message: '  ' }).success).toBe(false)
+    expect(reviewRequestSchema.safeParse({ ...valid, reason: 'spam' }).success).toBe(false)
   })
 })

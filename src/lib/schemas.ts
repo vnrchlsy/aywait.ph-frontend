@@ -53,3 +53,28 @@ export function validateEvidence(file: { type: string; size: number }): string |
   if (file.size > EVIDENCE_MAX_BYTES) return 'Screenshot must be 5 MB or smaller'
   return null
 }
+
+export const REVIEW_REASON_LABELS = {
+  wrong_plate: 'Wrong plate',
+  false_report: 'The report is false',
+  other: 'Other',
+} as const
+export type ReviewReason = keyof typeof REVIEW_REASON_LABELS
+
+const reviewReasons = Object.keys(REVIEW_REASON_LABELS) as [ReviewReason, ...ReviewReason[]]
+
+export const reviewRequestSchema = z.object({
+  plate: z
+    .string()
+    .refine((v) => normalizePlate(v) !== null, { error: 'Enter a valid plate number' }),
+  reportId: z.uuid({ error: 'Invalid report' }).nullish(),
+  reason: z.enum(reviewReasons, { error: 'Choose a reason' }),
+  message: z
+    .string()
+    .trim()
+    .min(1, { error: 'Tell us what is wrong' })
+    .max(1000, { error: 'Message must be 1000 characters or fewer' }),
+  contactEmail: z.email({ error: 'Enter a valid email address' }),
+})
+
+export type ReviewRequestInput = z.infer<typeof reviewRequestSchema>
