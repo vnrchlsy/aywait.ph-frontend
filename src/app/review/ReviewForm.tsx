@@ -122,7 +122,7 @@ export default function ReviewForm({
           {fieldError('contactEmail')}
         </label>
 
-        <div ref={widgetEl} />
+        <div ref={widgetEl} className="min-h-[65px]" />
 
         {error && !error.field && (
           <p role="alert" className="text-sm text-red-700">
