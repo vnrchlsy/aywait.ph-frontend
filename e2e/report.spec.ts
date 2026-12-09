@@ -35,15 +35,29 @@ async function signInPassenger(page: Page, url = '/report') {
   await page.getByLabel('Email').fill('passenger@aywait.test')
   await page.getByLabel('Password').fill(devPassword())
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('button', { name: 'Submit report' })).toBeVisible()
+  await expect(page.getByText('Step 1 of 3').first()).toBeVisible()
+}
+
+const fixture = (file: string) => path.resolve(process.cwd(), 'e2e/fixtures', file)
+
+async function fillRide(page: Page) {
+  await page.getByLabel('Plate number').fill('qwe 987')
+  await page.getByLabel('Move It').check({ force: true })
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Step 2 of 3').first()).toBeVisible()
+}
+
+async function fillWhatHappened(page: Page) {
+  await page.getByLabel('Reckless driving').check({ force: true })
+  await page.getByLabel('Summary').fill('Driver ignored the route and drove fast.')
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Step 3 of 3').first()).toBeVisible()
 }
 
 async function fillForm(page: Page, file: string) {
-  await page.locator('select[name=platform]').selectOption('angkas')
-  await page.getByLabel('Plate number').fill('qwe 987')
-  await page.getByLabel('Reckless driving').check()
-  await page.getByLabel('Summary').fill('Driver ignored the route and drove fast.')
-  await page.getByLabel('Booking screenshot').setInputFiles(path.resolve(process.cwd(), 'e2e/fixtures', file))
+  await fillRide(page)
+  await fillWhatHappened(page)
+  await page.getByLabel('Booking screenshot').setInputFiles(fixture(file))
   await page.getByLabel(/I confirm this report is true/).check()
 }
 
@@ -61,8 +75,8 @@ test('failed sign-in callback shows an error', async ({ page }) => {
 test('passenger submits a report that stays pending', async ({ page }) => {
   await signInPassenger(page)
   await fillForm(page, 'receipt.png')
-  await page.getByRole('button', { name: 'Submit report' }).click()
-  await expect(page.getByText('Your report is in review')).toBeVisible()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  await expect(page).toHaveURL(/\/report\/sent\?plate=QWE987/)
 
   await page.goto('/plate/QWE987')
   await expect(page.getByText('No reports for this plate yet')).toBeVisible()
@@ -77,9 +91,45 @@ test('passenger submits a report that stays pending', async ({ page }) => {
 test('non-image evidence is rejected inline', async ({ page }) => {
   await signInPassenger(page)
   await fillForm(page, 'doc.pdf')
-  await page.getByRole('button', { name: 'Submit report' }).click()
+  await page.getByRole('button', { name: 'Send report' }).click()
   await expect(page.getByText('Upload a PNG, JPG, WebP or HEIC screenshot')).toBeVisible()
-  await expect(page.getByText('Your report is in review')).toHaveCount(0)
+  await expect(page.getByText('Step 3 of 3').first()).toBeVisible()
+  await expect(page).toHaveURL(/\/report$/)
+})
+
+test('Next on step 1 with an empty plate shows an error and stays', async ({ page }) => {
+  await signInPassenger(page)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Enter a valid plate number')).toBeVisible()
+  await expect(page.getByText('Step 1 of 3').first()).toBeVisible()
+})
+
+test('Enter in the plate field goes to step 2 and creates no report', async ({ page }) => {
+  await signInPassenger(page)
+  await page.getByLabel('Plate number').fill('enr 4321')
+  await page.getByLabel('Move It').check({ force: true })
+  await page.getByLabel('Plate number').press('Enter')
+  await expect(page.getByText('Step 2 of 3').first()).toBeVisible()
+  await expect(page).toHaveURL(/\/report$/)
+  expect(await queryReports('ENR4321')).toHaveLength(0)
+})
+
+test('a chosen screenshot survives Back and Next', async ({ page }) => {
+  await signInPassenger(page)
+  await fillRide(page)
+  await fillWhatHappened(page)
+  await page.getByLabel('Booking screenshot').setInputFiles(fixture('receipt.png'))
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByText('Step 2 of 3').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Step 3 of 3').first()).toBeVisible()
+  const count = await page.getByLabel('Booking screenshot').evaluate((el) => (el as HTMLInputElement).files?.length)
+  expect(count).toBe(1)
+})
+
+test('plate prefills from the link', async ({ page }) => {
+  await signInPassenger(page, '/report?plate=abc-1234')
+  await expect(page.getByLabel('Plate number')).toHaveValue('ABC1234')
 })
 
 test('sign-in from a prefilled report link keeps the plate', async ({ page }) => {
