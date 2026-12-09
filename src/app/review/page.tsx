@@ -48,16 +48,16 @@ async function ReviewBody({ searchParams }: { searchParams: PageProps<'/review'>
     categories: r.categories,
   }))
   const preselected = reports.some((r) => r.id === requested) ? requested : ''
-  const notFound = requested !== '' && !preselected && (
-    <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
-      {REPORT_NOT_FOUND}
-    </p>
-  )
+  const reportNotFound = requested !== '' && !preselected
 
   if (reports.length === 0) {
     return (
       <>
-        {notFound}
+        {reportNotFound && (
+          <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
+            {REPORT_NOT_FOUND}
+          </p>
+        )}
         <Card>
           <p className="text-ink">This plate has no public reports to dispute.</p>
         </Card>
@@ -69,16 +69,14 @@ async function ReviewBody({ searchParams }: { searchParams: PageProps<'/review'>
   }
 
   return (
-    <>
-      {notFound}
-      <DisputeFlow
-        key={plate}
-        plate={plate}
-        reports={reports}
-        initialReportId={preselected}
-        siteKey={publicEnv().turnstileSiteKey}
-      />
-    </>
+    <DisputeFlow
+      key={plate}
+      plate={plate}
+      reports={reports}
+      initialReportId={preselected}
+      reportNotFound={reportNotFound}
+      siteKey={publicEnv().turnstileSiteKey}
+    />
   )
 }
 

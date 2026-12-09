@@ -13,7 +13,7 @@ import {
   type Platform,
   type ReportCategory,
 } from '@/lib/labels'
-import { validateProof } from '@/lib/schemas'
+import { REPORT_NOT_FOUND, validateProof } from '@/lib/schemas'
 import { requestDisputeCode, submitDispute, verifyDisputeCode } from './actions'
 
 export type PickerReport = { id: string; incident_date: string; platform: Platform; categories: ReportCategory[] }
@@ -56,11 +56,14 @@ export default function DisputeFlow({
   plate,
   reports,
   initialReportId,
+  reportNotFound = false,
   siteKey,
 }: {
   plate: string
   reports: PickerReport[]
   initialReportId: string
+  /** The ?report= in the link isn't a public report on this plate; shown until the user picks one. */
+  reportNotFound?: boolean
   siteKey: string
 }) {
   const router = useRouter()
@@ -331,6 +334,12 @@ export default function DisputeFlow({
         strategy="afterInteractive"
         onReady={() => setTurnstileReady(true)}
       />
+
+      {reportNotFound && !reportId && (
+        <p role="alert" className={errorCls}>
+          {REPORT_NOT_FOUND}
+        </p>
+      )}
 
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">

@@ -1,5 +1,7 @@
 import 'server-only'
 import { createHash, randomInt } from 'node:crypto'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/database.types'
 import { REPORT_NOT_FOUND, type ProofType } from '@/lib/schemas'
 
 export const PROOF_BUCKET = 'dispute-proof'
@@ -34,6 +36,43 @@ export function disputeErrorMessage(dbError: string): string {
 export function loggableDbError(err: { message?: string; code?: string } | null | undefined): string {
   const msg = err?.message ?? ''
   return Object.hasOwn(MESSAGES, msg) || msg === 'invalid_reason' ? msg : `db error ${err?.code ?? 'unknown'}`
+}
+
+const MINUTE = 60_000
+
+/**
+ * Read-only check run before anything is stored: a code confirmed in the last 30 minutes and unused
+ * (same predicate as submit_dispute), then the plate's open / last-30-days disputes. submit_dispute stays
+ * the authority (it re-checks under its locks); this only stops an unconfirmed or doomed submit from
+ * writing a proof photo first. Returns the error token, or null to go ahead.
+ */
+export async function precheckDispute(
+  db: SupabaseClient<Database>,
+  email: string,
+  plate: string,
+  now: Date = new Date(),
+): Promise<'code_not_verified' | 'dispute_active' | 'dispute_recent' | 'db_error' | null> {
+  const { data: codes, error: codeError } = await db
+    .from('dispute_codes')
+    .select('id')
+    .eq('email', email.trim().toLowerCase())
+    .is('used_at', null)
+    .gt('verified_at', new Date(now.getTime() - 30 * MINUTE).toISOString())
+    .limit(1)
+  if (codeError) return 'db_error'
+  if (!codes?.length) return 'code_not_verified'
+
+  const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * MINUTE).toISOString()
+  const { data: disputes, error: plateError } = await db
+    .from('review_requests')
+    .select('status')
+    .eq('plate', plate)
+    .not('report_id', 'is', null)
+    .or(`status.eq.open,created_at.gt."${monthAgo}"`)
+  if (plateError) return 'db_error'
+  if (disputes?.some((d) => d.status === 'open')) return 'dispute_active'
+  if (disputes?.length) return 'dispute_recent'
+  return null
 }
 
 type ProofStorage = {

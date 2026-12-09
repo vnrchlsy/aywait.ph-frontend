@@ -35,6 +35,7 @@ const P = {
   lookup: 'DSP1007',
   axeLight: 'DSP1008',
   axeDark: 'DSP1009',
+  recent: 'DSP1010',
 }
 const PLATES = Object.values(P)
 
@@ -165,6 +166,7 @@ test.beforeAll(async () => {
   await seedPlate(P.card, 2, id)
   await seedPlate(P.bottom, 2, id)
   await seedPlate(P.second, 2, id)
+  await seedPlate(P.recent, 2, id)
   for (const p of [P.proof, P.bigProof, P.expired, P.lookup, P.axeLight, P.axeDark]) await seedPlate(p, 1, id)
 })
 
@@ -277,6 +279,32 @@ test('a second dispute on the same plate is refused', async ({ page }) => {
   await expect(page.getByText(b.summary)).toBeVisible()
 })
 
+test('a plate whose last dispute was settled within 30 days is refused before any proof is stored', async ({ page }) => {
+  const [a, b] = seeded[P.recent]
+  // A dispute on report A, already resolved (kept) and the report public again.
+  const first = newEmail('recent-first')
+  const hash = sha256('654321')
+  await rest('/rpc/create_dispute_code', { method: 'POST', body: JSON.stringify({ p_email: first, p_code_hash: hash }) })
+  await rest('/rpc/check_dispute_code', { method: 'POST', body: JSON.stringify({ p_email: first, p_code_hash: hash }) })
+  await rest('/rpc/submit_dispute', {
+    method: 'POST',
+    body: JSON.stringify({ p_email: first, p_report_id: a.id, p_reason: 'wrong_plate' }),
+  })
+  await rest(`/review_requests?report_id=eq.${a.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'kept' }) })
+  await rest(`/reports?id=eq.${a.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'verified', contested_at: null }) })
+
+  await page.goto(`/review?plate=${P.recent}&report=${b.id}`)
+  await confirmEmail(page, newEmail('recent'))
+  await page.getByRole('radio', { name: 'New vehicle owner / recently bought or transferred' }).check()
+  const before = await proofObjects()
+  await page.getByLabel('Proof photo (optional)').setInputFiles('e2e/fixtures/receipt.png')
+  await sendDispute(page).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'A dispute for this plate was filed in the last 30 days.' })).toBeVisible()
+  expect((await proofObjects()).sort()).toEqual(before.sort())
+  await page.goto(`/plate/${P.recent}`)
+  await expect(page.getByText(b.summary)).toBeVisible()
+})
+
 test('proof: 6 MB is refused before upload; a small PNG is stored privately for the dispute', async ({ page }) => {
   const [a] = seeded[P.proof]
   await page.goto(`/review?plate=${P.proof}&report=${a.id}`)
@@ -365,9 +393,17 @@ test('the Dispute tab with no plate asks for a plate first', async ({ page }) =>
 test('a report that is not on this plate is refused and the plate’s own reports are offered', async ({ page }) => {
   const other = seeded[P.card][1]
   await page.goto(`/review?plate=${P.lookup}&report=${other.id}`)
+  const notFound = page.getByText("That report couldn't be found for this plate.")
   await expect(page.getByRole('alert').filter({ hasText: "That report couldn't be found for this plate." })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Which report?' })).toBeVisible()
   await expect(page.getByRole('radio')).toHaveCount(1)
+
+  // Picking one of this plate's reports clears the message, and it stays gone on the next step.
+  await page.getByRole('radio').check()
+  await expect(notFound).toHaveCount(0)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Confirm your email' })).toBeVisible()
+  await expect(notFound).toHaveCount(0)
 })
 
 test('Turnstile re-renders after client-side navigation away from and back to /review', async ({ page }) => {

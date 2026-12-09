@@ -11,6 +11,7 @@ import {
   hashCode,
   loggableDbError,
   newCode,
+  precheckDispute,
   PROOF_BUCKET,
   sniffProofType,
 } from '@/lib/disputes'
@@ -139,6 +140,14 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
   if (!report) return { ok: false, error: REPORT_NOT_FOUND, field: 'report' }
 
   const admin = createAdminSupabase()
+
+  // Nothing is stored for a caller without a confirmed code, or for a plate that is already blocked.
+  const blocked = await precheckDispute(admin, input.email, input.plate)
+  if (blocked) {
+    if (blocked === 'db_error') console.error('dispute precheck failed')
+    return { ok: false, error: disputeErrorMessage(blocked), ...(blocked === 'code_not_verified' ? { field: 'code' } : {}) }
+  }
+
   let proofPath: string | null = null
   if (proof) {
     const path = `${crypto.randomUUID()}.${PROOF_TYPES[proof.type]}`
@@ -147,6 +156,8 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
       .upload(path, proof.bytes, { contentType: proof.type, upsert: false })
     if (uploadError) {
       console.error('dispute proof upload failed')
+      // An ambiguous failure (e.g. a timeout) may still have written the object.
+      await cleanupProofOnError(admin.storage, path)
       return { ok: false, error: "Couldn't upload the photo. Try again.", field: 'proof' }
     }
     proofPath = path
@@ -162,7 +173,7 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
     })
     if (error) {
       console.error('submit_dispute failed:', loggableDbError(error))
-      return { ok: false, error: disputeErrorMessage(error.message), field: error.message === 'code_not_verified' ? 'code' : undefined }
+      return { ok: false, error: disputeErrorMessage(error.message), ...(error.message === 'code_not_verified' ? { field: 'code' } : {}) }
     }
     saved = true
   } finally {
