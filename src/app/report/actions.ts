@@ -3,7 +3,8 @@
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { normalizePlate } from '@/lib/plate'
-import { EVIDENCE_TYPES, reportInputSchema, validateEvidence } from '@/lib/schemas'
+import { EVIDENCE_TYPES, validateEvidence } from '@/lib/evidence'
+import { reportInputSchema } from '@/lib/schemas'
 
 export type SubmitResult = { ok: true } | { ok: false; error: string; field?: string }
 

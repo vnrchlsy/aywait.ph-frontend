@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import PlateSearch from '@/components/PlateSearch'
 import ReportCard, { formatDate } from '@/components/ReportCard'
 import { CATEGORY_LABELS, type ReportCategory } from '@/lib/labels'
@@ -16,6 +17,7 @@ export default function PlatePage({ params }: PageProps<'/plate/[plate]'>) {
 }
 
 async function PlateResult({ params }: { params: PageProps<'/plate/[plate]'>['params'] }) {
+  await connection()
   const { plate: raw } = await params
   let decoded = raw
   try {

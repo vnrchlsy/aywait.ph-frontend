@@ -14,14 +14,23 @@ export function manilaToday(now: Date = new Date()): string {
   }).format(now)
 }
 
+function isRealDate(v: string): boolean {
+  const [y, m, d] = v.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+
 export const reportInputSchema = z.object({
   platform: z.enum(platforms, { error: 'Choose the app you booked with' }),
   plate: z
     .string()
+    .max(12, { error: 'Enter a valid plate number' })
     .refine((v) => normalizePlate(v) !== null, { error: 'Enter a valid plate number' }),
   incidentDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Enter the date of the ride' })
+    .refine(isRealDate, { error: 'Enter a valid date' })
+    .refine((v) => v >= '2020-01-01', { error: "Date can't be before 2020" })
     .refine((v) => v <= manilaToday(), { error: "Date can't be in the future" }),
   incidentTime: z
     .string()
@@ -40,19 +49,6 @@ export const reportInputSchema = z.object({
 
 export type ReportInput = z.infer<typeof reportInputSchema>
 
-export const EVIDENCE_MAX_BYTES = 5 * 1024 * 1024
-export const EVIDENCE_TYPES: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/heic': 'heic',
-}
-
-export function validateEvidence(file: { type: string; size: number }): string | null {
-  if (!(file.type in EVIDENCE_TYPES)) return 'Upload a PNG, JPG, WebP or HEIC screenshot'
-  if (file.size > EVIDENCE_MAX_BYTES) return 'Screenshot must be 5 MB or smaller'
-  return null
-}
 
 export const REVIEW_REASON_LABELS = {
   wrong_plate: 'Wrong plate',
@@ -66,6 +62,7 @@ const reviewReasons = Object.keys(REVIEW_REASON_LABELS) as [ReviewReason, ...Rev
 export const reviewRequestSchema = z.object({
   plate: z
     .string()
+    .max(12, { error: 'Enter a valid plate number' })
     .refine((v) => normalizePlate(v) !== null, { error: 'Enter a valid plate number' }),
   reportId: z.uuid({ error: 'Invalid report' }).nullish(),
   reason: z.enum(reviewReasons, { error: 'Choose a reason' }),
@@ -78,3 +75,5 @@ export const reviewRequestSchema = z.object({
 })
 
 export type ReviewRequestInput = z.infer<typeof reviewRequestSchema>
+
+export { EVIDENCE_MAX_BYTES, EVIDENCE_TYPES, validateEvidence } from '@/lib/evidence'

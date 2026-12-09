@@ -53,6 +53,11 @@ test('logged out /report shows Google sign-in', async ({ page }) => {
   await expect(page.getByText('Dev sign-in')).toBeVisible()
 })
 
+test('failed sign-in callback shows an error', async ({ page }) => {
+  await page.goto('/report?error=signin')
+  await expect(page.getByText("Sign-in didn't work. Try again.")).toBeVisible()
+})
+
 test('passenger submits a report that stays pending', async ({ page }) => {
   await signInPassenger(page)
   await fillForm(page, 'receipt.png')

@@ -28,6 +28,15 @@ describe('reportInputSchema', () => {
   it('rejects a missing attestation', () => {
     expect(reportInputSchema.safeParse({ ...valid, attested: false }).success).toBe(false)
   })
+  it('rejects a plate longer than 12 chars', () => {
+    expect(reportInputSchema.safeParse({ ...valid, plate: 'A'.repeat(13) }).success).toBe(false)
+  })
+  it('rejects impossible dates', () => {
+    expect(reportInputSchema.safeParse({ ...valid, incidentDate: '2026-02-31' }).success).toBe(false)
+  })
+  it('rejects dates before 2020', () => {
+    expect(reportInputSchema.safeParse({ ...valid, incidentDate: '2019-12-31' }).success).toBe(false)
+  })
   it('rejects plate AB', () => {
     expect(reportInputSchema.safeParse({ ...valid, plate: 'AB' }).success).toBe(false)
   })

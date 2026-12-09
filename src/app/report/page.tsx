@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { connection } from 'next/server'
 import SignIn from '@/components/SignIn'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { manilaToday } from '@/lib/schemas'
@@ -18,7 +19,8 @@ export default function ReportPage({ searchParams }: PageProps<'/report'>) {
 }
 
 async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>['searchParams'] }) {
-  const { plate } = await searchParams
+  await connection()
+  const { plate, error } = await searchParams
   const supabase = await createServerSupabase()
   const { data } = await supabase.auth.getUser()
 
@@ -29,6 +31,11 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
       ) : (
         <>
           <p className="text-slate-700">Sign in to report a ride. You&apos;ll need your booking screenshot.</p>
+          {error === 'signin' && (
+            <p role="alert" className="text-sm text-red-700">
+              Sign-in didn&apos;t work. Try again.
+            </p>
+          )}
           <SignIn next="/report" />
         </>
       )}

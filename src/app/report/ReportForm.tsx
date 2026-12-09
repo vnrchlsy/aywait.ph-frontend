@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { CATEGORY_LABELS, PLATFORM_LABELS, type Platform, type ReportCategory } from '@/lib/labels'
-import { validateEvidence } from '@/lib/schemas'
+import { validateEvidence } from '@/lib/evidence'
 import { submitReport } from './actions'
 
 const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
@@ -71,7 +71,7 @@ export default function ReportForm({ defaultPlate, today }: { defaultPlate: stri
 
       <label className="block text-sm font-medium">
         Plate number
-        <input name="plate" required defaultValue={defaultPlate} autoComplete="off" className={`${input} uppercase`} />
+        <input name="plate" required maxLength={12} defaultValue={defaultPlate} autoComplete="off" className={`${input} uppercase`} />
         {fieldError('plate')}
       </label>
 
