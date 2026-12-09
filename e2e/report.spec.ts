@@ -84,7 +84,7 @@ test('passenger submits a report that stays pending', async ({ page }) => {
   expect(await queryReports('QWE987')).toHaveLength(1)
 
   await page.goto('/plate/QWE987')
-  await expect(page.getByText('No reports for this plate yet')).toBeVisible()
+  await expect(page.getByText('No reports yet')).toBeVisible()
 
   const reports = await queryReports('QWE987')
   expect(reports).toHaveLength(1)

@@ -18,7 +18,7 @@ test('plate page does not scroll sideways at 360px', async ({ page }) => {
 
 test('empty plate shows the neutral copy and the report link', async ({ page }) => {
   await page.goto('/plate/ZZZ999')
-  await expect(page.getByText('No reports for this plate yet')).toBeVisible()
+  await expect(page.getByText('No reports yet')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Report a ride' })).toBeVisible()
 })
 
@@ -34,7 +34,7 @@ test('the sticky bar stays at the viewport bottom and never covers footer links 
   const bar2 = await bar.boundingBox()
   expect(about!.y).toBeGreaterThanOrEqual(bar2!.y + bar2!.height)
   const lastReview = await page
-    .getByRole('link', { name: 'Request a review of this report' })
+    .getByRole('link', { name: 'Dispute this report' })
     .last()
     .boundingBox()
   expect(lastReview!.y + lastReview!.height).toBeLessThanOrEqual(bar2!.y)
