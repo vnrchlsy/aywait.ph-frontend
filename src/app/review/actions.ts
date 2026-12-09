@@ -2,8 +2,9 @@
 
 import { headers } from 'next/headers'
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { createServerSupabase } from '@/lib/supabase/server'
 import { normalizePlate } from '@/lib/plate'
-import { reviewRequestSchema } from '@/lib/schemas'
+import { REPORT_NOT_FOUND, reviewRequestSchema } from '@/lib/schemas'
 import { verifyTurnstile } from '@/lib/turnstile'
 
 export type ReviewResult = { ok: true } | { ok: false; error: string; field?: string }
@@ -34,11 +35,27 @@ export async function submitReviewRequest(formData: FormData): Promise<ReviewRes
     return { ok: false, error: issue.message, field: String(issue.path[0] ?? '') }
   }
   const input = parsed.data
+  const plate = normalizePlate(input.plate)!
+
+  // A linked report must be a published report for the same plate.
+  if (input.reportId) {
+    const { data: report, error: reportError } = await (await createServerSupabase())
+      .from('public_reports')
+      .select('id')
+      .eq('id', input.reportId)
+      .eq('plate', plate)
+      .maybeSingle()
+    if (reportError) {
+      console.error('review request report lookup failed', reportError)
+      return { ok: false, error: GENERIC_ERROR }
+    }
+    if (!report) return { ok: false, error: REPORT_NOT_FOUND, field: 'reportId' }
+  }
 
   const { error } = await createAdminSupabase()
     .from('review_requests')
     .insert({
-      plate: normalizePlate(input.plate)!,
+      plate,
       report_id: input.reportId ?? null,
       reason: input.reason,
       message: input.message,

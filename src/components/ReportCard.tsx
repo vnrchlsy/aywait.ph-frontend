@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { CATEGORY_LABELS, PLATFORM_LABELS, SOURCE_LABELS } from '@/lib/labels'
 import type { PublicReport } from '@/lib/queries'
 
@@ -40,16 +41,21 @@ export default function ReportCard({ report }: { report: PublicReport }) {
         ))}
       </ul>
       <p className="whitespace-pre-wrap text-slate-900">{report.summary}</p>
-      {showLink && (
-        <a
-          href={report.source_url!}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="text-sm font-medium text-amber-700 underline"
-        >
-          View post
-        </a>
-      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {showLink && (
+          <a
+            href={report.source_url!}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="font-medium text-amber-700 underline"
+          >
+            View post
+          </a>
+        )}
+        <Link href={`/review?plate=${report.plate}&report=${report.id}`} className="text-slate-600 underline">
+          Request a review of this report
+        </Link>
+      </div>
     </article>
   )
 }

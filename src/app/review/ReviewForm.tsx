@@ -80,6 +80,7 @@ export default function ReviewForm({
       )}
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {reportId && <input type="hidden" name="report" value={reportId} />}
+        {fieldError('reportId')}
 
         <label className="block text-sm font-medium">
           Plate number

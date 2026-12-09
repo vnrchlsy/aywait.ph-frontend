@@ -12,10 +12,17 @@ test('searching a plate shows its public reports', async ({ page }) => {
     'rel',
     'noopener noreferrer nofollow',
   )
-  await expect(page.getByRole('link', { name: 'Request a review' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Request a review', exact: true })).toHaveAttribute(
     'href',
     '/review?plate=ABC1234',
   )
+})
+
+test('each report links to a review request for that report', async ({ page }) => {
+  await page.goto('/plate/ABC1234')
+  const links = page.getByRole('link', { name: 'Request a review of this report' })
+  await expect(links).toHaveCount(3)
+  await expect(links.first()).toHaveAttribute('href', /^\/review\?plate=ABC1234&report=[0-9a-f-]{36}$/)
 })
 
 test('non-canonical plate URL redirects', async ({ page }) => {

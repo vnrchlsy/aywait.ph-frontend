@@ -69,6 +69,8 @@ export function parseReportForm(formData: FormData) {
 }
 
 
+export const REPORT_NOT_FOUND = "That report couldn't be found for this plate."
+
 export const REVIEW_REASON_LABELS = {
   wrong_plate: 'Wrong plate',
   false_report: 'The report is false',
@@ -83,7 +85,7 @@ export const reviewRequestSchema = z.object({
     .string()
     .max(12, { error: 'Enter a valid plate number' })
     .refine((v) => normalizePlate(v) !== null, { error: 'Enter a valid plate number' }),
-  reportId: z.uuid({ error: 'Invalid report' }).nullish(),
+  reportId: z.uuid({ error: REPORT_NOT_FOUND }).nullish(),
   reason: z.enum(reviewReasons, { error: 'Choose a reason' }),
   message: z
     .string()
