@@ -51,7 +51,7 @@ test('the monthly count counts only published reports', async ({ page }) => {
   const since = encodeURIComponent(manilaMonthStartUtc())
   const countPublished = async () => {
     const res = await fetch(
-      `${base}/reports?status=eq.published&created_at=gte.${since}&select=id`,
+      `${base}/reports?status=eq.verified&created_at=gte.${since}&select=id`,
       { headers },
     )
     expect(res.ok).toBe(true)

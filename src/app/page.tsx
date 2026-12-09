@@ -19,7 +19,7 @@ async function MonthlyCount() {
 export default function Home() {
   return (
     <div className="space-y-4">
-      <section className="-mx-4 -mt-6 space-y-2 bg-navy px-4 py-8 text-white">
+      <section className="-mx-4 -mt-6 space-y-2 border-b-[3px] border-line bg-ink px-4 py-8 text-bg">
         <h1 className="text-3xl font-extrabold">Pause muna bago sumakay.</h1>
         <p>Check a plate before you ride. Report a ride so the next passenger knows.</p>
       </section>
@@ -42,7 +42,7 @@ export default function Home() {
       <ShareTrip />
       <p className="text-sm text-muted">
         Passenger reports are checked before they go live. Reports from public posts link to the original post.{' '}
-        <Link href="/about" className="font-bold text-blue underline">
+        <Link href="/about" className="font-bold text-ink underline">
           How AyWait works
         </Link>
       </p>

@@ -41,7 +41,7 @@ export default function AboutPage() {
 
       <h2 className="pt-2 text-lg font-extrabold text-ink">Think a report is wrong?</h2>
       <p>
-        Use <Link href="/review" className="font-semibold text-blue underline">Request a review</Link>{' '}
+        Use <Link href="/review" className="font-semibold text-ink underline">Request a review</Link>{' '}
         on a plate page. The request goes to the moderator, who replies by email. Reports that are
         removed are hidden from the public.
       </p>

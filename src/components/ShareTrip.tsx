@@ -69,7 +69,7 @@ function ShareTripForm() {
     }
   }
 
-  const field = 'w-full rounded-lg border border-line bg-surface text-ink px-3 py-3'
+  const field = 'w-full border-[3px] border-line bg-surface text-ink px-3 py-3'
 
   return (
     <form
@@ -126,7 +126,7 @@ function ShareTripForm() {
       <button
         type="submit"
         disabled={busy}
-        className="min-h-11 rounded-xl bg-blue px-4 py-3 font-extrabold text-white disabled:opacity-60 dark:text-plate-ink"
+        className="min-h-11 border-[3px] border-line bg-ink px-4 py-3 font-black uppercase text-bg shadow-hard disabled:opacity-60"
       >
         Share alert
       </button>
@@ -147,7 +147,7 @@ function ShareTripForm() {
 export default function ShareTrip() {
   return (
     <details className="group rounded-2xl border border-line bg-surface">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block font-extrabold text-ink">Share my trip</span>
           <span className="block text-sm text-muted">

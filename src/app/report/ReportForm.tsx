@@ -13,10 +13,10 @@ import { createBrowserSupabase } from '@/lib/supabase/client'
 import { submitReport } from './actions'
 
 const field =
-  'mt-1 block min-h-11 w-full rounded-xl border-[1.5px] border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue'
+  'mt-1 block min-h-11 w-full border-[3px] border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 const labelCls = 'block text-sm font-bold text-ink'
 const choice =
-  'inline-flex min-h-11 cursor-pointer items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue'
+  'inline-flex min-h-11 cursor-pointer items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 const srOnly = 'sr-only'
 
 const UPLOAD_ERROR = "Couldn't upload the screenshot. Check your connection and try again."
@@ -320,7 +320,7 @@ export default function ReportForm({
         <h2 ref={(el) => { headings.current[2] = el }} tabIndex={-1} className={h2}>
           {REPORT_STEPS[2].title}
         </h2>
-        <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-line bg-surface p-4 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue">
+        <label className="block cursor-pointer border-[3px] border-dashed border-line bg-surface p-4 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
           <span className="block text-sm font-bold text-ink">Booking screenshot</span>
           <input
             name="evidence"
@@ -348,7 +348,7 @@ export default function ReportForm({
 
         <div>
           <label className="flex min-h-11 items-start gap-2 text-sm text-ink">
-            <input type="checkbox" name="attested" className="mt-1 size-5 shrink-0 accent-blue" />
+            <input type="checkbox" name="attested" className="mt-1 size-5 shrink-0 accent-ink" />
             <span>I confirm this report is true and based on my own ride.</span>
           </label>
           {fieldError('attested')}

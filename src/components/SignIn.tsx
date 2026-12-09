@@ -6,7 +6,7 @@ import { createBrowserSupabase } from '@/lib/supabase/client'
 import { Button } from '@/components/ui'
 
 const FIELD =
-  'mt-1 block min-h-11 w-full rounded-lg border border-line bg-bg px-3 py-2 font-normal text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue'
+  'mt-1 block min-h-11 w-full border-[3px] border-line bg-bg px-3 py-2 font-normal text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 
 export default function SignIn({ next = '/report' }: { next?: string }) {
   const [error, setError] = useState<string>()

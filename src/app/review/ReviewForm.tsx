@@ -7,7 +7,7 @@ import { REVIEW_REASON_LABELS, type ReviewReason } from '@/lib/schemas'
 import { submitReviewRequest } from './actions'
 
 const input =
-  'mt-1 block min-h-11 w-full rounded-xl border-[1.5px] border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue'
+  'mt-1 block min-h-11 w-full border-[3px] border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 const labelCls = 'block text-sm font-bold text-ink'
 
 declare global {

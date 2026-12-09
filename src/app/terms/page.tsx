@@ -29,14 +29,14 @@ export default function TermsPage() {
       <h2 className="pt-2 text-lg font-extrabold text-ink">Takedowns</h2>
       <p>
         If a report is wrong, use{' '}
-        <Link href="/review" className="font-semibold text-blue underline">Request a review</Link>. The
+        <Link href="/review" className="font-semibold text-ink underline">Request a review</Link>. The
         moderator looks at it and replies by email. Removed reports are hidden from the public.
       </p>
 
       <h2 className="pt-2 text-lg font-extrabold text-ink">Contact</h2>
       <p>
         Questions about these terms:{' '}
-        <a href="mailto:hello@aywait.ph" className="font-semibold text-blue underline">hello@aywait.ph</a>.
+        <a href="mailto:hello@aywait.ph" className="font-semibold text-ink underline">hello@aywait.ph</a>.
       </p>
     </div>
   )

@@ -18,7 +18,7 @@ export default function ReportSentPage({ searchParams }: PageProps<'/report/sent
       <div className="text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-blue text-2xl font-black text-white dark:text-plate-ink"
+          className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-ink text-2xl font-black text-bg"
         >
           ✓
         </div>
@@ -34,7 +34,7 @@ export default function ReportSentPage({ searchParams }: PageProps<'/report/sent
             <span
               aria-hidden="true"
               className={`absolute -left-[1.9rem] top-1 h-3 w-3 rounded-full border-2 ${
-                s.done ? 'border-blue bg-blue' : 'border-line bg-surface'
+                s.done ? 'border-line bg-ink' : 'border-line bg-surface'
               }`}
             />
             <b className="block text-ink">{s.title}</b>

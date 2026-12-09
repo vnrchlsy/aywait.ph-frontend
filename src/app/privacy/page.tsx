@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       <p>
         Reports stay up unless removed. Removed reports are hidden from the public but kept in the
         moderator&apos;s records. To ask for your data to be deleted, email{' '}
-        <a href="mailto:hello@aywait.ph" className="font-semibold text-blue underline">hello@aywait.ph</a>.
+        <a href="mailto:hello@aywait.ph" className="font-semibold text-ink underline">hello@aywait.ph</a>.
         We will remove your report from public view and delete your account email and any
         screenshot you uploaded.
       </p>
