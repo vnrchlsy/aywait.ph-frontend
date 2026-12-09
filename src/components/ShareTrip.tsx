@@ -69,7 +69,7 @@ function ShareTripForm() {
     }
   }
 
-  const field = 'w-full rounded-lg border border-slate-300 px-3 py-3'
+  const field = 'w-full rounded-lg border border-line bg-surface text-ink px-3 py-3'
 
   return (
     <form
@@ -78,7 +78,7 @@ function ShareTripForm() {
       className="space-y-3 border-t border-line p-4"
     >
       <div>
-        <label htmlFor="share-plate" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="share-plate" className="block text-sm font-medium text-ink">
           Plate of your ride
         </label>
         <input
@@ -93,7 +93,7 @@ function ShareTripForm() {
         />
       </div>
       <div>
-        <label htmlFor="share-app" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="share-app" className="block text-sm font-medium text-ink">
           App (optional)
         </label>
         <select
@@ -111,7 +111,7 @@ function ShareTripForm() {
         </select>
       </div>
       <div>
-        <label htmlFor="share-destination" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="share-destination" className="block text-sm font-medium text-ink">
           Destination (optional)
         </label>
         <input
@@ -126,17 +126,17 @@ function ShareTripForm() {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-amber-500 px-4 py-3 font-semibold text-slate-900 hover:bg-amber-400 disabled:opacity-60"
+        className="min-h-11 rounded-xl bg-blue px-4 py-3 font-extrabold text-white disabled:opacity-60 dark:text-plate-ink"
       >
         Share alert
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
       {copied && (
-        <p role="status" className="text-sm text-green-800">
+        <p role="status" className="text-sm text-ink">
           Copied. Paste it in Messenger or SMS.
         </p>
       )}

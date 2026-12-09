@@ -11,3 +11,16 @@ export function monthlyCountText(n: number): string | null {
   if (n <= 0) return null
   return n === 1 ? '1 new report this month' : `${n} new reports this month`
 }
+
+/** Optional count: any failure yields null (render nothing), never a misleading 0. */
+export async function safeMonthlyCountText(
+  getCount: () => Promise<number>,
+  onError: (e: unknown) => void = () => {},
+): Promise<string | null> {
+  try {
+    return monthlyCountText(await getCount())
+  } catch (e) {
+    onError(e)
+    return null
+  }
+}

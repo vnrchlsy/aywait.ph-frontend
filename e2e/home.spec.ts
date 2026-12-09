@@ -20,6 +20,7 @@ test('home shows the monthly report count', async ({ page }) => {
 
 test('share my trip opens from the details row', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Share alert' })).not.toBeVisible()
   await page.getByText('Share my trip').click()
   await expect(page.getByRole('button', { name: 'Share alert' })).toBeVisible()
 })

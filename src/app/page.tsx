@@ -5,11 +5,13 @@ import PlateSearch from '@/components/PlateSearch'
 import ShareTrip from '@/components/ShareTrip'
 import { Button, Card } from '@/components/ui'
 import { getMonthlyReportCount } from '@/lib/queries'
-import { monthlyCountText } from '@/lib/month'
+import { safeMonthlyCountText } from '@/lib/month'
 
 async function MonthlyCount() {
   await connection()
-  const text = monthlyCountText(await getMonthlyReportCount())
+  const text = await safeMonthlyCountText(getMonthlyReportCount, (e) =>
+    console.error('monthly report count failed', e),
+  )
   if (!text) return null
   return <p className="text-center text-sm font-bold text-muted">{text}</p>
 }

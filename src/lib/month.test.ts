@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { manilaMonthStartUtc, monthlyCountText } from './month'
+import { manilaMonthStartUtc, monthlyCountText, safeMonthlyCountText } from './month'
 
 describe('manilaMonthStartUtc', () => {
   it('returns the Manila month start for a mid-month date', () => {
@@ -17,4 +17,16 @@ describe('monthlyCountText', () => {
   it('is null for zero', () => expect(monthlyCountText(0)).toBeNull())
   it('is singular for one', () => expect(monthlyCountText(1)).toBe('1 new report this month'))
   it('is plural otherwise', () => expect(monthlyCountText(42)).toBe('42 new reports this month'))
+})
+
+describe('safeMonthlyCountText', () => {
+  it('returns the text on success', async () => {
+    expect(await safeMonthlyCountText(async () => 3)).toBe('3 new reports this month')
+  })
+  it('returns null and reports the error on failure, never 0', async () => {
+    const seen: unknown[] = []
+    const out = await safeMonthlyCountText(async () => { throw new Error('db down') }, (e) => seen.push(e))
+    expect(out).toBeNull()
+    expect(seen).toHaveLength(1)
+  })
 })
