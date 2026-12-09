@@ -5,6 +5,7 @@ test.describe('share trip alert', () => {
 
   test('copies the alert to the clipboard when share sheet is unavailable', async ({ page }) => {
     await page.goto('/')
+    await page.getByText('Share my trip').click()
     await page.getByLabel('Plate of your ride').fill('abc 1234')
     await page.getByLabel('App').selectOption({ label: 'Angkas' })
     await page.getByLabel('Destination').fill('Ortigas')
@@ -21,6 +22,7 @@ test.describe('share trip alert', () => {
       navigator.share = () => Promise.reject(new DOMException('x', 'AbortError'))
     })
     await page.goto('/')
+    await page.getByText('Share my trip').click()
     await page.getByLabel('Plate of your ride').fill('abc 1234')
     await page.getByRole('button', { name: 'Share alert' }).click()
     await expect(page.getByRole('button', { name: 'Share alert' })).toBeEnabled()
@@ -30,6 +32,7 @@ test.describe('share trip alert', () => {
 
   test('rejects an empty plate', async ({ page }) => {
     await page.goto('/')
+    await page.getByText('Share my trip').click()
     await page.getByRole('button', { name: 'Share alert' }).click()
     await expect(page.getByText('Enter a valid plate number')).toBeVisible()
   })

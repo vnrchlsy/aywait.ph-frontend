@@ -8,7 +8,7 @@ import { buildShareMessage } from '@/lib/share'
 
 const PLATFORMS = Object.keys(PLATFORM_LABELS) as Platform[]
 
-export default function ShareTrip() {
+function ShareTripForm() {
   const [plateInput, setPlateInput] = useState('')
   const [platform, setPlatform] = useState<Platform | ''>('')
   const [destination, setDestination] = useState('')
@@ -75,12 +75,8 @@ export default function ShareTrip() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+      className="space-y-3 border-t border-line p-4"
     >
-      <h2 className="text-lg font-semibold">Share my trip</h2>
-      <p className="text-sm text-slate-600">
-        Send your plate and destination to someone you trust before you ride.
-      </p>
       <div>
         <label htmlFor="share-plate" className="block text-sm font-medium text-slate-700">
           Plate of your ride
@@ -145,5 +141,33 @@ export default function ShareTrip() {
         </p>
       )}
     </form>
+  )
+}
+
+export default function ShareTrip() {
+  return (
+    <details className="group rounded-2xl border border-line bg-surface">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block font-extrabold text-ink">Share my trip</span>
+          <span className="block text-sm text-muted">
+            Send your plate and destination to someone you trust before you ride.
+          </span>
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 8l5 5 5-5" />
+        </svg>
+      </summary>
+      <ShareTripForm />
+    </details>
   )
 }

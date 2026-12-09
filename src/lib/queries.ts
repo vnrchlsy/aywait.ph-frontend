@@ -1,6 +1,7 @@
 import { createServerSupabase } from '@/lib/supabase/server'
 import type { Database } from '@/lib/database.types'
 import type { ReportCategory } from '@/lib/labels'
+import { manilaMonthStartUtc } from '@/lib/month'
 
 export type PublicReport = Database['public']['Views']['public_reports']['Row']
 
@@ -50,4 +51,14 @@ export async function getPublicReports(plate: string): Promise<PublicReport[]> {
     .order('created_at', { ascending: false })
   if (error) throw error
   return data ?? []
+}
+
+export async function getMonthlyReportCount(): Promise<number> {
+  const supabase = await createServerSupabase()
+  const { count, error } = await supabase
+    .from('public_reports')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', manilaMonthStartUtc())
+  if (error) throw error
+  return count ?? 0
 }
