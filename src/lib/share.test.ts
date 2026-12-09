@@ -32,6 +32,19 @@ describe('buildShareMessage', () => {
     ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 1 report — https://aywait.ph/plate/ABC1234')
   })
 
+  it("treats platform 'other' like no platform", () => {
+    expect(
+      buildShareMessage({
+        plateDisplay: 'ABC 1234',
+        plate: 'ABC1234',
+        platform: 'other',
+        reportCount: 0,
+        at,
+        siteUrl: 'https://aywait.ph',
+      }),
+    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports — https://aywait.ph/plate/ABC1234')
+  })
+
   it('uses plural reports for counts above one', () => {
     const message = buildShareMessage({
       plateDisplay: 'ABC 1234',

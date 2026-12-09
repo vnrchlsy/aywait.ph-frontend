@@ -25,9 +25,11 @@ function formatManilaTime(at: Date): string {
 export function buildShareMessage(o: ShareMessageOptions): string {
   const time = formatManilaTime(o.at)
   const destination = o.destination?.trim()
-  const subject = o.platform
-    ? `Sumakay ako sa ${PLATFORM_LABELS[o.platform]}`
-    : 'Sumakay ako'
+  // 'other' has no meaningful name in the sentence, so it reads as "no platform".
+  const subject =
+    o.platform && o.platform !== 'other'
+      ? `Sumakay ako sa ${PLATFORM_LABELS[o.platform]}`
+      : 'Sumakay ako'
   const destinationPart = destination ? ` Papunta sa ${destination}.` : ''
   const line1 = `${subject}, plate ${o.plateDisplay}, ${time}.${destinationPart}`
   const reportWord = o.reportCount === 1 ? 'report' : 'reports'
