@@ -77,6 +77,11 @@ test('passenger submits a report that stays pending', async ({ page }) => {
   await fillForm(page, 'receipt.png')
   await page.getByRole('button', { name: 'Send report' }).click()
   await expect(page).toHaveURL(/\/report\/sent\?plate=QWE987/)
+  await expect(page.getByRole('heading', { name: 'Salamat! Your report is in.' })).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Salamat! Your report is in.' })).toBeVisible()
+  expect(await queryReports('QWE987')).toHaveLength(1)
 
   await page.goto('/plate/QWE987')
   await expect(page.getByText('No reports for this plate yet')).toBeVisible()
@@ -145,4 +150,32 @@ test('signed-in passenger can sign out from the header', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
   await page.goto('/report')
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+
+test('thank-you page without a plate shows the generic line', async ({ page }) => {
+  await page.goto('/report/sent')
+  await expect(page.getByRole('heading', { name: 'Salamat! Your report is in.' })).toBeVisible()
+  await expect(page.getByText('You just helped the next passenger.', { exact: true })).toBeVisible()
+})
+
+test('thank-you page ignores an invalid plate and never echoes it', async ({ page }) => {
+  await page.goto('/report/sent?plate=%3Cscript%3Ealert(1)%3C%2Fscript%3E')
+  await expect(page.getByText('You just helped the next passenger.', { exact: true })).toBeVisible()
+  await expect(page.getByText(/script/i)).toHaveCount(0)
+})
+
+test('Tell a friend copies the site link when the share sheet is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    // @ts-expect-error force the clipboard fallback
+    delete Navigator.prototype.share
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+  })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/report/sent?plate=QWE987')
+  await expect(page.getByText('QWE987').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Tell a friend about AyWait' }).click()
+  await expect(page.getByRole('status')).toHaveText('Link copied')
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).not.toContain('QWE987')
+  expect(new URL(text).pathname).toBe('/')
 })
