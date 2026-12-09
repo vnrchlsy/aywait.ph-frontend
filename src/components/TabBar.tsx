@@ -27,7 +27,7 @@ function Bar() {
           {TABS.map((t, i) => {
             const active = t.match(pathname)
             return (
-              <li key={t.href} className={i < TABS.length - 1 ? 'border-r-2 border-line' : ''}>
+              <li key={t.href} className={i < TABS.length - 1 ? 'border-r-[3px] border-line' : ''}>
                 <Link
                   href={t.href}
                   aria-current={active ? 'page' : undefined}

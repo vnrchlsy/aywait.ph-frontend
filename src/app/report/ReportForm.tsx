@@ -16,7 +16,7 @@ const field =
   'mt-1 block min-h-11 w-full border-[3px] border-line bg-surface px-3 py-2 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 const labelCls = 'block text-sm font-bold text-ink'
 const choice =
-  'inline-flex min-h-11 cursor-pointer items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
+  'inline-flex min-h-11 cursor-pointer items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
 const srOnly = 'sr-only'
 
 const UPLOAD_ERROR = "Couldn't upload the screenshot. Check your connection and try again."
@@ -199,7 +199,7 @@ export default function ReportForm({
               keepEditing()
             }
           }}
-          className="rounded-2xl border-[1.5px] border-line bg-soft p-4"
+          className="border-[3px] border-line bg-soft p-4 shadow-hard"
         >
           <p id="discard-title" className="text-sm font-extrabold text-ink">
             Discard this report?

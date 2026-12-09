@@ -1,14 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-
-function devPassword(): string {
-  const env = readFileSync(path.resolve(process.cwd(), '../aywait.ph-backend/.env'), 'utf8')
-  const m = env.match(/^DEV_USER_PASSWORD=(.*)$/m)
-  if (!m) throw new Error('DEV_USER_PASSWORD not found in backend .env')
-  return m[1].trim().replace(/^["']|["']$/g, '')
-}
+import { devPassword } from './helpers'
 
 async function check(page: Page) {
   // The Turnstile widget is a third-party iframe we do not control.
@@ -22,7 +14,16 @@ async function check(page: Page) {
   ).toEqual([])
 }
 
-const urls = ['/', '/plate/ABC1234', '/review?plate=ABC1234', '/about', '/privacy', '/terms']
+const urls = [
+  '/',
+  '/plate/ABC1234',
+  '/review?plate=ABC1234',
+  '/report',
+  '/report/sent?plate=ABC1234',
+  '/about',
+  '/privacy',
+  '/terms',
+]
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} mode`, () => {

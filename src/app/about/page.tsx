@@ -7,13 +7,13 @@ export const metadata: Metadata = { title: 'About · AyWait PH' }
 export default function AboutPage() {
   return (
     <div className="space-y-4 text-ink">
-      <h1 className="text-2xl font-extrabold text-ink">About AyWait</h1>
+      <h1 className="text-3xl font-black leading-none text-ink">About AyWait</h1>
       <p>
         AyWait is a place to check a ride-hailing plate before you get on. Type a plate and see
         what has been reported about it. <em>Pause muna bago sumakay.</em>
       </p>
 
-      <h2 className="pt-2 text-lg font-extrabold text-ink">Where reports come from</h2>
+      <h2 className="pt-2 text-lg font-black text-ink">Where reports come from</h2>
       <p>Every report has one of two labels:</p>
       <ul className="list-disc space-y-1 pl-5">
         <li>
@@ -26,25 +26,56 @@ export default function AboutPage() {
         </li>
       </ul>
 
-      <h2 className="pt-2 text-lg font-extrabold text-ink">Moderation</h2>
+      <h2 className="pt-2 text-lg font-black text-ink">Moderation</h2>
       <p>
         Reports are checked by a person before they go live. Passengers appear only as
         &ldquo;Passenger&rdquo;. Booking screenshots and contact emails are seen only by the
         moderator and are never shown publicly.
       </p>
 
-      <h2 className="pt-2 text-lg font-extrabold text-ink">What AyWait does not do</h2>
+      <h2 className="pt-2 text-lg font-black text-ink">What you see on a plate page</h2>
       <p>
-        AyWait shows what was reported. It does not rate or score drivers, and it does not say a
-        plate is safe or unsafe. No reports for a plate only means nothing has been reported yet.
+        A plate page opens with a plain label based on how many reports about that plate passed
+        moderation:
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>
+          <strong>No reports yet</strong>: nothing has been reported. That doesn&apos;t mean the
+          driver is safe, so trust your gut.
+        </li>
+        <li>
+          <strong>Reported</strong>: 1 or 2 reports passed moderation.
+        </li>
+        <li>
+          <strong>Flagged</strong>: 3 or more reports passed moderation.
+        </li>
+      </ul>
+      <p>
+        These labels only count reports. AyWait does not rate or score drivers, and it does not
+        say a plate is safe or unsafe.
       </p>
 
-      <h2 className="pt-2 text-lg font-extrabold text-ink">Think a report is wrong?</h2>
+      <h2 className="pt-2 text-lg font-black text-ink">Think a report is wrong?</h2>
       <p>
-        Use <Link href="/review" className="font-semibold text-ink underline">Request a review</Link>{' '}
-        on a plate page. The request goes to the moderator, who replies by email. Reports that are
-        removed are hidden from the public.
+        The driver or vehicle owner can file a dispute. You don&apos;t need an account. Open{' '}
+        <Link href="/review" className="font-semibold text-ink underline">Dispute</Link>, pick the
+        report, confirm your email with a 6-digit code, give a reason and, if you like, add one
+        photo as proof.
       </p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>
+          The disputed report is hidden from the plate page as soon as the dispute is submitted,
+          while we review it. Only that report is hidden.
+        </li>
+        <li>A moderator decides, usually within 48 hours, and we email you the outcome.</li>
+        <li>
+          If the dispute is upheld, the report is removed. If it is rejected, the report goes back
+          up.
+        </li>
+        <li>
+          A plate can have one dispute in review at a time, and one dispute every 30 days.
+        </li>
+      </ul>
     </div>
   )
 }

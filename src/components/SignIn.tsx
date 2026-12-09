@@ -49,8 +49,8 @@ export default function SignIn({ next = '/report' }: { next?: string }) {
         You&apos;ll show up only as &quot;Passenger&quot;. Your name and email are never shown.
       </p>
       {devLogin && (
-        <form onSubmit={dev} className="space-y-2 rounded-xl border border-dashed border-line bg-surface p-3">
-          <h2 className="text-sm font-bold text-ink">Dev sign-in</h2>
+        <form onSubmit={dev} className="space-y-2 border-[3px] border-dashed border-line bg-surface p-3">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-wide text-muted">Dev sign-in</h2>
           <label className="block text-sm font-semibold text-ink">
             Email
             <input name="email" type="email" required className={FIELD} />

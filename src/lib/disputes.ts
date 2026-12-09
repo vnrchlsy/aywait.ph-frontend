@@ -23,7 +23,7 @@ const MESSAGES: Record<string, string> = {
   dispute_recent: 'A dispute for this plate was filed in the last 30 days.',
   code_not_verified: 'Confirm the code we emailed you first.',
   report_not_disputable: REPORT_NOT_FOUND,
-  rate_limited: "You've sent 3 requests today. Try again tomorrow.",
+  rate_limited: "You've sent 3 disputes today. Try again tomorrow.",
   code_rate_limited: 'Too many codes requested. Try again in an hour.',
 }
 

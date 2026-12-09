@@ -1,13 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-
-function devPassword(): string {
-  const env = readFileSync(path.resolve(process.cwd(), '../aywait.ph-backend/.env'), 'utf8')
-  const m = env.match(/^DEV_USER_PASSWORD=(.*)$/m)
-  if (!m) throw new Error('DEV_USER_PASSWORD not found in backend .env')
-  return m[1].trim().replace(/^["']|["']$/g, '')
-}
+import { devPassword } from './helpers'
 
 test('tab bar shows Check, Report, Dispute with Check current on home', async ({ page }) => {
   await page.goto('/')

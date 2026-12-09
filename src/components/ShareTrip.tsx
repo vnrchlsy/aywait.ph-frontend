@@ -5,6 +5,7 @@ import { publicEnv } from '@/lib/env'
 import { normalizePlate } from '@/lib/plate'
 import { PLATFORM_LABELS, type Platform } from '@/lib/labels'
 import { buildShareMessage } from '@/lib/share'
+import { Button } from '@/components/ui'
 
 const PLATFORMS = Object.keys(PLATFORM_LABELS) as Platform[]
 
@@ -75,7 +76,7 @@ function ShareTripForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="space-y-3 border-t border-line p-4"
+      className="space-y-3 border-t-[3px] border-line p-4"
     >
       <div>
         <label htmlFor="share-plate" className="block text-sm font-medium text-ink">
@@ -123,15 +124,11 @@ function ShareTripForm() {
           className={field}
         />
       </div>
-      <button
-        type="submit"
-        disabled={busy}
-        className="min-h-11 border-[3px] border-line bg-ink px-4 py-3 font-black uppercase text-bg shadow-hard disabled:opacity-60"
-      >
+      <Button type="submit" variant="primary" disabled={busy}>
         Share alert
-      </button>
+      </Button>
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
@@ -146,10 +143,10 @@ function ShareTripForm() {
 
 export default function ShareTrip() {
   return (
-    <details className="group rounded-2xl border border-line bg-surface">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
+    <details className="group border-[3px] border-line bg-surface shadow-hard">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
         <span>
-          <span className="block font-extrabold text-ink">Share my trip</span>
+          <span className="block font-black uppercase text-ink">Share my trip</span>
           <span className="block text-sm text-muted">
             Send your plate and destination to someone you trust before you ride.
           </span>

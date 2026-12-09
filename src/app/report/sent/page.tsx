@@ -18,22 +18,22 @@ export default function ReportSentPage({ searchParams }: PageProps<'/report/sent
       <div className="text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-ink text-2xl font-black text-bg"
+          className="mx-auto mb-3 grid h-14 w-14 place-items-center border-[3px] border-line bg-sign text-2xl font-black text-plate-ink shadow-hard"
         >
           ✓
         </div>
-        <h1 className="text-2xl font-black text-ink">Salamat! Your report is in.</h1>
+        <h1 className="text-2xl font-black leading-none text-ink">Salamat! Your report is in.</h1>
         <Suspense fallback={<p className="mt-1 min-h-6" aria-hidden="true" />}>
           <Helped searchParams={searchParams} />
         </Suspense>
       </div>
 
-      <ol className="ml-4 border-l-2 border-line pl-5">
+      <ol className="ml-4 border-l-[3px] border-line pl-5">
         {STEPS.map((s) => (
           <li key={s.title} className="relative mb-4 last:mb-0">
             <span
               aria-hidden="true"
-              className={`absolute -left-[1.9rem] top-1 h-3 w-3 rounded-full border-2 ${
+              className={`absolute -left-[1.95rem] top-1 h-3 w-3 border-[3px] ${
                 s.done ? 'border-line bg-ink' : 'border-line bg-surface'
               }`}
             />

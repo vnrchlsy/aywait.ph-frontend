@@ -32,6 +32,7 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
         <ReportForm userId={data.user.id} today={manilaToday()} defaultPlate={prefill ?? (typeof plate === 'string' ? plate : '')} />
       ) : (
         <>
+          <h2 className="text-2xl font-black leading-none text-ink">Report a ride</h2>
           <p className="text-ink">Sign in to report a ride. You&apos;ll need your booking screenshot.</p>
           {error === 'signin' && (
             <p role="alert" className="text-sm text-red-700 dark:text-red-300">
