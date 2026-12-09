@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { publicEnv } from '@/lib/env'
 import { normalizePlate } from '@/lib/plate'
 import ReviewForm from './ReviewForm'
 
@@ -33,7 +34,7 @@ async function ReviewBody({ searchParams }: { searchParams: PageProps<'/review'>
       <ReviewForm
         defaultPlate={plateValue}
         reportId={reportId}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''}
+        siteKey={publicEnv().turnstileSiteKey}
       />
     </>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { publicEnv } from '@/lib/env'
 import { normalizePlate } from '@/lib/plate'
 import { PLATFORM_LABELS, type Platform } from '@/lib/labels'
 import { buildShareMessage } from '@/lib/share'
@@ -51,7 +52,7 @@ export default function ShareTrip() {
         destination: destination.trim() || undefined,
         reportCount,
         at: new Date(),
-        siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? '',
+        siteUrl: publicEnv().siteUrl,
       })
       if (typeof navigator.share === 'function') {
         try {

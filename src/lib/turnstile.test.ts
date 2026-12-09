@@ -1,7 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { verifyTurnstile } from './turnstile'
 
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(() => {
+  vi.stubEnv('TURNSTILE_SECRET_KEY', 'test-secret')
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-service-role')
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 function stubFetch(impl: () => Promise<unknown>) {
   const fn = vi.fn(impl)
@@ -18,7 +25,7 @@ describe('verifyTurnstile', () => {
     expect(init.method).toBe('POST')
     expect(init.body.get('response')).toBe('tok')
     expect(init.body.get('remoteip')).toBe('1.2.3.4')
-    expect(init.body.has('secret')).toBe(true)
+    expect(init.body.get('secret')).toBe('test-secret')
   })
   it('omits remoteip when no ip is given', async () => {
     const fn = stubFetch(async () => ({ json: async () => ({ success: true }) }))
