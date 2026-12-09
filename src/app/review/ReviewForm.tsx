@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import { REVIEW_REASON_LABELS, type ReviewReason } from '@/lib/schemas'
 import { submitReviewRequest } from './actions'
@@ -9,7 +9,11 @@ const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
 
 declare global {
   interface Window {
-    turnstile?: { reset: () => void }
+    turnstile?: {
+      render: (el: HTMLElement, opts: { sitekey: string }) => string
+      reset: (id?: string) => void
+      remove: (id: string) => void
+    }
   }
 }
 
@@ -26,6 +30,21 @@ export default function ReviewForm({
   const [error, setError] = useState<{ message: string; field?: string }>()
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const widgetEl = useRef<HTMLDivElement>(null)
+  const widgetId = useRef<string | null>(null)
+
+  const renderWidget = useCallback(() => {
+    if (!window.turnstile || !widgetEl.current || widgetId.current !== null) return
+    widgetId.current = window.turnstile.render(widgetEl.current, { sitekey: siteKey })
+  }, [siteKey])
+
+  useEffect(() => {
+    renderWidget()
+    return () => {
+      if (widgetId.current !== null) window.turnstile?.remove(widgetId.current)
+      widgetId.current = null
+    }
+  }, [renderWidget])
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -40,7 +59,7 @@ export default function ReviewForm({
       setError({ message: "Couldn't send your request. Try again." })
     } finally {
       setBusy(false)
-      window.turnstile?.reset()
+      if (widgetId.current !== null) window.turnstile?.reset(widgetId.current)
     }
   }
 
@@ -53,7 +72,7 @@ export default function ReviewForm({
 
   return (
     <>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" async defer />
+      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" onReady={renderWidget} />
       {done && (
         <p role="status" className="rounded-lg bg-green-50 p-4 text-green-900">
           Thanks. We&apos;ll review it and reply by email.
@@ -103,7 +122,7 @@ export default function ReviewForm({
           {fieldError('contactEmail')}
         </label>
 
-        <div className="cf-turnstile" data-sitekey={siteKey} />
+        <div ref={widgetEl} />
 
         {error && !error.field && (
           <p role="alert" className="text-sm text-red-700">

@@ -4,7 +4,7 @@ export async function verifyTurnstile(token: string, ip?: string): Promise<boole
   try {
     const body = new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY ?? '', response: token })
     if (ip) body.set('remoteip', ip)
-    const res = await fetch(SITEVERIFY_URL, { method: 'POST', body })
+    const res = await fetch(SITEVERIFY_URL, { method: 'POST', body, signal: AbortSignal.timeout(10_000) })
     const data = (await res.json()) as { success?: boolean }
     return data.success === true
   } catch (err) {

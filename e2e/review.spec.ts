@@ -25,3 +25,19 @@ test('review request is prefilled and rate limited to 3 per email', async ({ pag
   await fillAndSend(page, email, 4)
   await expect(page.getByText("You've sent 3 requests today. Try again tomorrow.")).toBeVisible()
 })
+
+test('widget re-renders after client-side navigation away from and back to /review', async ({ page }) => {
+  const email = `nav-${Date.now()}@example.com`
+  await page.goto('/plate/ABC1234')
+  await page.getByRole('link', { name: 'Request a review' }).click()
+  await expect(page.getByLabel('Plate number')).toHaveValue('ABC1234')
+  // Leave via client-side links only (api.js stays loaded), then come back.
+  await page.getByRole('link', { name: 'AyWait PH' }).click()
+  await page.getByPlaceholder('ABC 1234').first().fill('ABC1234')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(/\/plate\/ABC1234$/)
+  await page.getByRole('link', { name: 'Request a review' }).click()
+  await expect(page.getByLabel('Plate number')).toHaveValue('ABC1234')
+  await fillAndSend(page, email, 1)
+  await expect(page.getByText("We'll review it")).toBeVisible()
+})

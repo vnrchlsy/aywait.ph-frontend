@@ -68,6 +68,10 @@ describe('reviewRequestSchema', () => {
   it('accepts a valid request', () => {
     expect(reviewRequestSchema.safeParse(valid).success).toBe(true)
   })
+  it('trims surrounding whitespace from the email', () => {
+    const r = reviewRequestSchema.safeParse({ ...valid, contactEmail: '  driver@example.com ' })
+    expect(r.success && r.data.contactEmail).toBe('driver@example.com')
+  })
   it('rejects a bad email', () => {
     expect(reviewRequestSchema.safeParse({ ...valid, contactEmail: 'nope' }).success).toBe(false)
   })

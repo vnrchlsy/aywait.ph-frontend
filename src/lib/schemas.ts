@@ -71,7 +71,7 @@ export const reviewRequestSchema = z.object({
     .trim()
     .min(1, { error: 'Tell us what is wrong' })
     .max(1000, { error: 'Message must be 1000 characters or fewer' }),
-  contactEmail: z.email({ error: 'Enter a valid email address' }),
+  contactEmail: z.string().trim().pipe(z.email({ error: 'Enter a valid email address' })),
 })
 
 export type ReviewRequestInput = z.infer<typeof reviewRequestSchema>
