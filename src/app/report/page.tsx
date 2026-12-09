@@ -27,7 +27,7 @@ async function ReportBody({ searchParams }: { searchParams: PageProps<'/report'>
   return (
     <>
       {data.user ? (
-        <ReportForm today={manilaToday()} defaultPlate={typeof plate === 'string' ? plate : ''} />
+        <ReportForm userId={data.user.id} today={manilaToday()} defaultPlate={typeof plate === 'string' ? plate : ''} />
       ) : (
         <>
           <p className="text-slate-700">Sign in to report a ride. You&apos;ll need your booking screenshot.</p>

@@ -49,6 +49,25 @@ export const reportInputSchema = z.object({
 
 export type ReportInput = z.infer<typeof reportInputSchema>
 
+function text(formData: FormData, key: string): string {
+  const v = formData.get(key)
+  return typeof v === 'string' ? v : ''
+}
+
+/** Parses the report form; used by the form (before uploading) and by the server action. */
+export function parseReportForm(formData: FormData) {
+  return reportInputSchema.safeParse({
+    platform: text(formData, 'platform'),
+    plate: text(formData, 'plate'),
+    incidentDate: text(formData, 'incidentDate'),
+    incidentTime: text(formData, 'incidentTime'),
+    categories: formData.getAll('categories').map(String),
+    area: text(formData, 'area'),
+    summary: text(formData, 'summary'),
+    attested: formData.get('attested') === 'on',
+  })
+}
+
 
 export const REVIEW_REASON_LABELS = {
   wrong_plate: 'Wrong plate',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { manilaToday, reportInputSchema, reviewRequestSchema, validateEvidence } from './schemas'
+import { manilaToday, parseReportForm, reportInputSchema, reviewRequestSchema, validateEvidence } from './schemas'
 
 const valid = {
   platform: 'angkas',
@@ -39,6 +39,35 @@ describe('reportInputSchema', () => {
   })
   it('rejects plate AB', () => {
     expect(reportInputSchema.safeParse({ ...valid, plate: 'AB' }).success).toBe(false)
+  })
+})
+
+describe('parseReportForm', () => {
+  function form(overrides: Record<string, string | null> = {}) {
+    const fd = new FormData()
+    const fields: Record<string, string | null> = {
+      platform: 'angkas',
+      plate: 'qwe 987',
+      incidentDate: manilaToday(),
+      incidentTime: '',
+      area: '',
+      summary: 'Driver took a longer route.',
+      attested: 'on',
+      ...overrides,
+    }
+    for (const [k, v] of Object.entries(fields)) if (v !== null) fd.set(k, v)
+    fd.append('categories', 'harassment')
+    fd.append('categories', 'route_deviation')
+    return fd
+  }
+  it('parses the report form fields', () => {
+    const r = parseReportForm(form())
+    expect(r.success && r.data.categories).toEqual(['harassment', 'route_deviation'])
+  })
+  it('reports the first failing field', () => {
+    const r = parseReportForm(form({ attested: null }))
+    expect(r.success).toBe(false)
+    expect(!r.success && r.error.issues[0].path[0]).toBe('attested')
   })
 })
 

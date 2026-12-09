@@ -2,12 +2,24 @@
 
 import { useState } from 'react'
 import { CATEGORY_LABELS, PLATFORM_LABELS, type Platform, type ReportCategory } from '@/lib/labels'
-import { validateEvidence } from '@/lib/evidence'
+import { newEvidencePath, validateEvidence } from '@/lib/evidence'
+import { parseReportForm } from '@/lib/schemas'
+import { createBrowserSupabase } from '@/lib/supabase/client'
 import { submitReport } from './actions'
 
 const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
 
-export default function ReportForm({ defaultPlate, today }: { defaultPlate: string; today: string }) {
+const UPLOAD_ERROR = "Couldn't upload the screenshot. Check your connection and try again."
+
+export default function ReportForm({
+  userId,
+  defaultPlate,
+  today,
+}: {
+  userId: string
+  defaultPlate: string
+  today: string
+}) {
   const [summaryLen, setSummaryLen] = useState(0)
   const [error, setError] = useState<{ message: string; field?: string }>()
   const [done, setDone] = useState(false)
@@ -17,16 +29,36 @@ export default function ReportForm({ defaultPlate, today }: { defaultPlate: stri
     e.preventDefault()
     setError(undefined)
     const fd = new FormData(e.currentTarget)
+    // Check the fields before uploading so a typo doesn't cost a screenshot upload.
+    const parsed = parseReportForm(fd)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      setError({ message: issue.message, field: String(issue.path[0] ?? '') })
+      return
+    }
     const file = fd.get('evidence')
-    if (file instanceof File && file.size > 0) {
-      const msg = validateEvidence(file)
-      if (msg) {
-        setError({ message: msg, field: 'evidence' })
-        return
-      }
+    fd.delete('evidence')
+    if (!(file instanceof File) || file.size === 0) {
+      setError({ message: 'Attach your booking screenshot', field: 'evidence' })
+      return
+    }
+    const msg = validateEvidence(file)
+    if (msg) {
+      setError({ message: msg, field: 'evidence' })
+      return
     }
     setBusy(true)
     try {
+      // Upload straight to Storage so the Server Action body stays small.
+      const path = newEvidencePath(userId, file.type)
+      const { error: uploadError } = await createBrowserSupabase()
+        .storage.from('evidence')
+        .upload(path, file, { contentType: file.type, upsert: false })
+      if (uploadError) {
+        setError({ message: UPLOAD_ERROR, field: 'evidence' })
+        return
+      }
+      fd.set('evidence_path', path)
       const res = await submitReport(fd)
       if (res.ok) setDone(true)
       else setError({ message: res.error, field: res.field })
