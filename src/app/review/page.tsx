@@ -1,16 +1,25 @@
 import { Suspense } from 'react'
+import Form from 'next/form'
+import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
+import { Button, Card, PlateInput } from '@/components/ui'
 import { publicEnv } from '@/lib/env'
 import { normalizePlate } from '@/lib/plate'
-import ReviewForm from './ReviewForm'
+import { getPublicReports } from '@/lib/queries'
+import { REPORT_NOT_FOUND } from '@/lib/schemas'
+import DisputeFlow, { type PickerReport } from './DisputeFlow'
 
-export const metadata = { title: 'Request a review · AyWait PH' }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const metadata = { title: 'Dispute a report · AyWait PH' }
 
 export default function ReviewPage({ searchParams }: PageProps<'/review'>) {
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold text-ink">Request a review</h1>
+    <div className="mx-auto w-full max-w-md space-y-5">
+      <div>
+        <h1 className="text-3xl font-black text-ink">Dispute a report</h1>
+        <p className="mt-1 text-muted">
+          For drivers and vehicle owners. Tell us what&apos;s wrong with one report; a moderator reads every dispute.
+        </p>
+      </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <ReviewBody searchParams={searchParams} />
       </Suspense>
@@ -19,23 +28,85 @@ export default function ReviewPage({ searchParams }: PageProps<'/review'>) {
 }
 
 async function ReviewBody({ searchParams }: { searchParams: PageProps<'/review'>['searchParams'] }) {
-  const { plate, report } = await searchParams
-  const rawPlate = typeof plate === 'string' ? plate : ''
-  const plateValue = normalizePlate(rawPlate) ?? rawPlate
-  const reportId = typeof report === 'string' && UUID.test(report) ? report : ''
+  await connection()
+  const { plate: rawPlate, report: rawReport } = await searchParams
+  const plateParam = typeof rawPlate === 'string' ? rawPlate : ''
+  const plate = normalizePlate(plateParam)
+
+  if (!plate) return <PlateStep defaultValue={plateParam} invalid={plateParam !== ''} />
+
+  const requested = typeof rawReport === 'string' ? rawReport : ''
+  if (plate !== plateParam) {
+    redirect(`/review?plate=${plate}${requested ? `&report=${encodeURIComponent(requested)}` : ''}`)
+  }
+
+  // Only this plate's public (verified) reports can be disputed.
+  const reports: PickerReport[] = (await getPublicReports(plate)).map((r) => ({
+    id: r.id,
+    incident_date: r.incident_date,
+    platform: r.platform,
+    categories: r.categories,
+  }))
+  const preselected = reports.some((r) => r.id === requested) ? requested : ''
+  const notFound = requested !== '' && !preselected && (
+    <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
+      {REPORT_NOT_FOUND}
+    </p>
+  )
+
+  if (reports.length === 0) {
+    return (
+      <>
+        {notFound}
+        <Card>
+          <p className="text-ink">This plate has no public reports to dispute.</p>
+        </Card>
+        <Button variant="ghost" href={`/plate/${plate}`} className="w-full">
+          Back to the plate
+        </Button>
+      </>
+    )
+  }
 
   return (
     <>
-      <p className="text-ink">
-        Think a plate is wrong or a report is false? Tell us and we&apos;ll look into it.
-      </p>
-      {plateValue && <p className="text-lg font-black tracking-wider text-ink">{plateValue}</p>}
-      {reportId && <p className="text-sm text-muted">About one report</p>}
-      <ReviewForm
-        defaultPlate={plateValue}
-        reportId={reportId}
+      {notFound}
+      <DisputeFlow
+        key={plate}
+        plate={plate}
+        reports={reports}
+        initialReportId={preselected}
         siteKey={publicEnv().turnstileSiteKey}
       />
     </>
+  )
+}
+
+function PlateStep({ defaultValue, invalid }: { defaultValue: string; invalid: boolean }) {
+  return (
+    <Card>
+      <Form action="/review" className="space-y-4">
+        <label className="block text-sm font-bold text-ink">
+          Plate number
+          <PlateInput
+            name="plate"
+            maxLength={12}
+            defaultValue={defaultValue}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? 'plate-error' : undefined}
+            className="mt-1 text-[clamp(1.25rem,7vw,2rem)]"
+          />
+        </label>
+        {invalid && (
+          <p id="plate-error" role="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">
+            Enter a valid plate number
+          </p>
+        )}
+        <p className="text-sm text-muted">Enter the plate to see its reports, then pick the one you&apos;re disputing.</p>
+        <Button type="submit" variant="primary" className="w-full">
+          Find reports
+        </Button>
+      </Form>
+    </Card>
   )
 }

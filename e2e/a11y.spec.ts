@@ -35,7 +35,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.goto(url)
         // networkidle never settles on /review (Turnstile keeps polling); wait for the page content instead.
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-        if (url.startsWith('/review')) await expect(page.getByLabel('Your email')).toBeVisible()
+        if (url.startsWith('/review')) await expect(page.getByRole('heading', { name: 'Which report?' })).toBeVisible()
         await check(page)
       })
     }

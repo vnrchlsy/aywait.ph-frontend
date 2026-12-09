@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { normalizePlate } from '@/lib/plate'
-import { CATEGORY_LABELS, PLATFORM_LABELS } from '@/lib/labels'
+import { CATEGORY_LABELS, DISPUTE_REASON_LABELS, PLATFORM_LABELS, type DisputeReason } from '@/lib/labels'
 
 const platforms = Object.keys(PLATFORM_LABELS) as [keyof typeof PLATFORM_LABELS, ...(keyof typeof PLATFORM_LABELS)[]]
 const categories = Object.keys(CATEGORY_LABELS) as [keyof typeof CATEGORY_LABELS, ...(keyof typeof CATEGORY_LABELS)[]]
@@ -71,30 +71,52 @@ export function parseReportForm(formData: FormData) {
 
 export const REPORT_NOT_FOUND = "That report couldn't be found for this plate."
 
-export const REVIEW_REASON_LABELS = {
-  wrong_plate: 'Wrong plate',
-  false_report: 'The report is false',
-  other: 'Other',
-} as const
-export type ReviewReason = keyof typeof REVIEW_REASON_LABELS
+const disputeReasons = Object.keys(DISPUTE_REASON_LABELS) as [DisputeReason, ...DisputeReason[]]
 
-const reviewReasons = Object.keys(REVIEW_REASON_LABELS) as [ReviewReason, ...ReviewReason[]]
+const email = z
+  .string()
+  .trim()
+  .max(254, { error: 'Enter a valid email address' })
+  .pipe(z.email({ error: 'Enter a valid email address' }))
 
-export const reviewRequestSchema = z.object({
+export const disputeEmailSchema = z.object({ email })
+
+export const disputeCodeSchema = z.object({
+  email,
+  code: z.string().trim().regex(/^\d{6}$/, { error: 'Enter the 6-digit code from the email' }),
+})
+
+export const disputeSubmitSchema = z.object({
+  email,
   plate: z
     .string()
     .max(12, { error: 'Enter a valid plate number' })
-    .refine((v) => normalizePlate(v) !== null, { error: 'Enter a valid plate number' }),
-  reportId: z.uuid({ error: REPORT_NOT_FOUND }).nullish(),
-  reason: z.enum(reviewReasons, { error: 'Choose a reason' }),
-  message: z
-    .string()
-    .trim()
-    .min(1, { error: 'Tell us what is wrong' })
-    .max(1000, { error: 'Message must be 1000 characters or fewer' }),
-  contactEmail: z.string().trim().pipe(z.email({ error: 'Enter a valid email address' })),
+    .transform((v, ctx) => {
+      const plate = normalizePlate(v)
+      if (!plate) {
+        ctx.addIssue({ code: 'custom', message: 'Enter a valid plate number' })
+        return z.NEVER
+      }
+      return plate
+    }),
+  reportId: z.uuid({ error: REPORT_NOT_FOUND }),
+  reason: z.enum(disputeReasons, { error: 'Choose a reason' }),
 })
 
-export type ReviewRequestInput = z.infer<typeof reviewRequestSchema>
+export type DisputeSubmitInput = z.infer<typeof disputeSubmitSchema>
+
+// Optional dispute proof: one photo, same 5 MB limit as passenger evidence, no HEIC (bucket allows these three).
+export const PROOF_MAX_BYTES = 5 * 1024 * 1024
+export const PROOF_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const
+export type ProofType = keyof typeof PROOF_TYPES
+export const PROOF_TYPE_ERROR = 'Upload a JPG, PNG or WebP image'
+export const PROOF_SIZE_ERROR = 'Proof photo must be 5 MB or smaller'
+
+/** Fast check on the declared type and size; the server re-checks the size and the actual bytes. */
+export function validateProof(file: { type: string; size: number }): string | null {
+  if (!(file.type in PROOF_TYPES)) return PROOF_TYPE_ERROR
+  if (file.size > PROOF_MAX_BYTES) return PROOF_SIZE_ERROR
+  return null
+}
 
 export { EVIDENCE_MAX_BYTES, EVIDENCE_TYPES, validateEvidence } from '@/lib/evidence'
