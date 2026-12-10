@@ -8,7 +8,8 @@ export default function TripLogNotice() {
       <p className="mt-1">
         Entries below reflect unverified commuter feedback tied to a vehicle plate number, not adjudicated legal or
         administrative findings. Vehicle ownership or assigned drivers may change over time. Always exercise personal
-        judgment and report urgent safety concerns directly to Grab, Angkas, Move It, JoyRide, the LTFRB, or the PNP.
+        judgment and report urgent safety concerns directly to Grab, Angkas, Move It, JoyRide, Green GSM, the
+        LTFRB, or the PNP.
       </p>
     </section>
   )

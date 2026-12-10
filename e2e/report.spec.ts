@@ -11,12 +11,13 @@ async function queryReports(plate: string) {
   const get = (k: string) => out.match(new RegExp(`^${k}="?([^"\\n]*)"?$`, 'm'))?.[1] ?? ''
   const key = get('SERVICE_ROLE_KEY')
   const res = await fetch(
-    `${get('API_URL')}/rest/v1/reports?plate=eq.${plate}&select=plate,status,evidence_path,submitted_by`,
+    `${get('API_URL')}/rest/v1/reports?plate=eq.${plate}&select=plate,platform,status,evidence_path,submitted_by`,
     { headers: { apikey: key, Authorization: `Bearer ${key}` } },
   )
   expect(res.ok).toBe(true)
   return (await res.json()) as {
     plate: string
+    platform: string
     status: string
     evidence_path: string
     submitted_by: string
@@ -35,7 +36,7 @@ const fixture = (file: string) => path.resolve(process.cwd(), 'e2e/fixtures', fi
 
 async function fillRide(page: Page) {
   await page.getByLabel('Plate number').fill('qwe 987')
-  await page.getByLabel('Move It').check({ force: true })
+  await page.getByLabel('Green GSM').check({ force: true })
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.getByText('Step 2 of 3').first()).toBeVisible()
 }
@@ -83,6 +84,7 @@ test('passenger submits a report that stays pending', async ({ page }) => {
   expect(reports).toHaveLength(1)
   const r = reports[0]
   expect(r.status).toBe('pending')
+  expect(r.platform).toBe('green_gsm')
   expect(r.evidence_path).toMatch(new RegExp(`^${r.submitted_by}/[0-9a-f-]+\\.png$`))
 })
 
@@ -209,7 +211,7 @@ test('the step 3 recap shows a formatted date', async ({ page }) => {
   await signInPassenger(page)
   await fillRide(page)
   await fillWhatHappened(page)
-  await expect(page.getByText(/QWE 987 · Move It · [A-Z][a-z]{2} \d{1,2}, \d{4}/)).toBeVisible()
+  await expect(page.getByText(/QWE 987 · Green GSM · [A-Z][a-z]{2} \d{1,2}, \d{4}/)).toBeVisible()
 })
 
 test('Next never sends the report: step 3 opens without an error, and only Send report submits', async ({ page }) => {

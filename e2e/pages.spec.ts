@@ -53,7 +53,7 @@ test('the platform disclaimer is in the footer of every page', async ({ page }) 
     await page.goto(path)
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('heading', { name: 'Safe-Harbor & Platform Disclaimer' })).toBeVisible()
-    await expect(footer).toContainText('not affiliated with, endorsed by, or operated by Grab, Angkas, Move It, JoyRide')
+    await expect(footer).toContainText('not affiliated with, endorsed by, or operated by Grab, Angkas, Move It, JoyRide, Green GSM')
   }
 })
 

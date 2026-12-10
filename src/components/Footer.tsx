@@ -19,7 +19,7 @@ export default function Footer() {
         </h2>
         <p className="mt-1">
           AyWait is an independent, community-driven commuter safety reference tool and is not affiliated with, endorsed
-          by, or operated by Grab, Angkas, Move It, JoyRide, or any government agency. All incident tags represent
+          by, or operated by Grab, Angkas, Move It, JoyRide, Green GSM, or any government agency. All incident tags represent
           individual user submissions moderated solely for basic booking verification and redaction of Personally
           Identifiable Information (PII). AyWait makes no representations or warranties regarding the absolute accuracy
           or completeness of user-contributed logs and expressly disclaims liability for user-generated content. Upon
