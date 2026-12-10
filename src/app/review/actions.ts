@@ -187,7 +187,7 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
       disputeTelegramText({
         plate: input.plate,
         reasonLabel: DISPUTE_REASON_LABELS[input.reason],
-        adminUrl: `${adminSiteUrl ?? ''}/reviews`,
+        adminSiteUrl,
       }),
     ),
   )

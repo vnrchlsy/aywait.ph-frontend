@@ -60,11 +60,22 @@ describe('notifyTelegram', () => {
 })
 
 describe('disputeTelegramText', () => {
-  it('carries plate, reason and admin link, and no email or file path', () => {
-    const t = disputeTelegramText({ plate: 'ABC 1234', reasonLabel: 'Incorrect plate number / mistaken identity', adminUrl: 'http://localhost:3001/disputes/abc' })
-    expect(t).toContain('ABC 1234')
-    expect(t).toContain('Incorrect plate number / mistaken identity')
-    expect(t).toContain('http://localhost:3001/disputes/abc')
+  it('carries plate, reason and the admin Disputes link, and no email or file path', () => {
+    const t = disputeTelegramText({ plate: 'ABC 1234', reasonLabel: 'Incorrect plate number / mistaken identity', adminSiteUrl: 'http://localhost:3001' })
+    expect(t).toBe('New dispute for plate ABC 1234\nReason: Incorrect plate number / mistaken identity\nReview: http://localhost:3001/reviews')
     expect(t).not.toMatch(/@/)
+  })
+
+  it('does not double the slash when the admin URL ends with one', () => {
+    const t = disputeTelegramText({ plate: 'ABC 1234', reasonLabel: 'r', adminSiteUrl: 'https://admin.aywait.ph/' })
+    expect(t).toContain('Review: https://admin.aywait.ph/reviews')
+  })
+
+  it('omits the link line when ADMIN_SITE_URL is unset, instead of sending a relative /reviews', () => {
+    for (const adminSiteUrl of [undefined, '', '   ']) {
+      const t = disputeTelegramText({ plate: 'ABC 1234', reasonLabel: 'r', adminSiteUrl })
+      expect(t).toBe('New dispute for plate ABC 1234\nReason: r')
+      expect(t).not.toContain('/reviews')
+    }
   })
 })

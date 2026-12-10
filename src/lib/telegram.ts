@@ -18,7 +18,11 @@ export async function notifyTelegram(text: string, fetchImpl: typeof fetch = fet
   }
 }
 
-/** Plate, reason label and admin link only: no email, no proof file path. */
-export function disputeTelegramText(d: { plate: string; reasonLabel: string; adminUrl: string }): string {
-  return `New dispute for plate ${d.plate}\nReason: ${d.reasonLabel}\nReview: ${d.adminUrl}`
+/**
+ * Plate, reason label and a link to the admin Disputes page only: no email, no proof file path.
+ * Without ADMIN_SITE_URL the link line is left out (a relative path is no use in Telegram).
+ */
+export function disputeTelegramText(d: { plate: string; reasonLabel: string; adminSiteUrl?: string }): string {
+  const base = d.adminSiteUrl?.trim().replace(/\/+$/, '')
+  return [`New dispute for plate ${d.plate}`, `Reason: ${d.reasonLabel}`, ...(base ? [`Review: ${base}/reviews`] : [])].join('\n')
 }
