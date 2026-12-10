@@ -47,3 +47,20 @@ test('about explains disputes', async ({ page }) => {
   await expect(main).toContainText('dispute')
   await expect(main).toContainText('48 hours')
 })
+
+test('the platform disclaimer is in the footer of every page', async ({ page }) => {
+  for (const path of ['/', '/plate/ABC1234', '/review', '/about', '/privacy', '/terms']) {
+    await page.goto(path)
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('heading', { name: 'Safe-Harbor & Platform Disclaimer' })).toBeVisible()
+    await expect(footer).toContainText('not affiliated with, endorsed by, or operated by Grab, Angkas, Move It, JoyRide')
+  }
+})
+
+test('no page copy uses an em dash', async ({ page }) => {
+  for (const path of ['/', '/plate/ABC1234', '/plate/NAA9012', '/review?plate=ABC1234', '/about', '/privacy', '/terms']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    expect(await page.locator('body').innerText(), path).not.toContain('\u2014')
+  }
+})

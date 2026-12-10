@@ -51,7 +51,7 @@ async function fillForm(page: Page, file: string) {
   await fillRide(page)
   await fillWhatHappened(page)
   await page.getByLabel('Booking screenshot').setInputFiles(fixture(file))
-  await page.getByLabel(/I confirm this report is true/).check()
+  await page.getByLabel(/^Passenger Attestation: I confirm that this submission/).check()
 }
 
 test('logged out /report shows Google sign-in', async ({ page }) => {
@@ -210,4 +210,29 @@ test('the step 3 recap shows a formatted date', async ({ page }) => {
   await fillRide(page)
   await fillWhatHappened(page)
   await expect(page.getByText(/QWE 987 · Move It · [A-Z][a-z]{2} \d{1,2}, \d{4}/)).toBeVisible()
+})
+
+test('Next never sends the report: step 3 opens without an error, and only Send report submits', async ({ page }) => {
+  await signInPassenger(page)
+  await page.getByLabel('Plate number').fill('nxt 4321')
+  await page.getByLabel('Move It').check({ force: true })
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await fillWhatHappened(page)
+  await expect(page.getByText('Tick the attestation before you send')).toHaveCount(0)
+
+  // Everything filled in and the box ticked: going Back and pressing Next must only change the step.
+  await page.getByLabel('Booking screenshot').setInputFiles(fixture('receipt.png'))
+  await page.getByLabel(/^Passenger Attestation/).check()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Step 3 of 3').first()).toBeVisible()
+  await page.waitForTimeout(1500)
+  await expect(page).toHaveURL(/\/report$/)
+  expect(await queryReports('NXT4321')).toHaveLength(0)
+
+  // Without the tick, Send explains itself and sends nothing.
+  await page.getByLabel(/^Passenger Attestation/).uncheck()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Tick the attestation before you send' })).toBeVisible()
+  expect(await queryReports('NXT4321')).toHaveLength(0)
 })

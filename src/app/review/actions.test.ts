@@ -106,6 +106,17 @@ describe('submitDispute', () => {
     expect(remove).toHaveBeenCalledWith([upload.mock.calls[0][0]])
   })
 
+  it('passes the details on (line breaks as one character) and leaves them out when blank', async () => {
+    const fd = form(false)
+    fd.set('details', ' Case 1234\r\nclosed ')
+    expect(await submitDispute(fd)).toEqual({ ok: true })
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_message: 'Case 1234\nclosed' })
+    const blank = form(false)
+    blank.set('details', '   ')
+    await submitDispute(blank)
+    expect(rpc.mock.calls[1][1]).not.toHaveProperty('p_message')
+  })
+
   it('uploads once, then saves with that path, and keeps it', async () => {
     expect(await submitDispute(form())).toEqual({ ok: true })
     expect(upload).toHaveBeenCalledTimes(1)

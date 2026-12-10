@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import PlateSearch from '@/components/PlateSearch'
 import { Button, Plate } from '@/components/ui'
 import ReportCard from '@/components/ReportCard'
+import TripLogNotice from '@/components/TripLogNotice'
 import VerdictBanner from '@/components/VerdictBanner'
 import { normalizePlate } from '@/lib/plate'
 import { getPlateSummary, getPublicReports } from '@/lib/queries'
@@ -47,13 +48,14 @@ async function PlateResult({ params }: { params: PageProps<'/plate/[plate]'>['pa
       <VerdictBanner count={count} lastIncidentDate={summary?.last_incident_date ?? null} categoryCounts={counts} />
       {reports.length > 0 && (
         <section className="space-y-3">
+          <TripLogNotice />
           {reports.map((r) => (
             <ReportCard key={r.id} report={r} />
           ))}
         </section>
       )}
       <Button variant="ghost" href={`/review?plate=${plate}`} className="w-full">
-        Dispute / Request review
+        Dispute or Request Review
       </Button>
       <div className="sticky bottom-[var(--tabbar-h,0px)] z-10 -mx-4 border-t border-line bg-bg px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <Button variant="report" href={`/report?plate=${plate}`} className="w-full">

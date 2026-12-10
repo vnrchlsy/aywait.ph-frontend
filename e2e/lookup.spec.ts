@@ -13,7 +13,7 @@ test('searching a plate shows its public reports', async ({ page }) => {
     'rel',
     'noopener noreferrer nofollow',
   )
-  await expect(page.getByRole('link', { name: 'Dispute / Request review', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Dispute or Request Review', exact: true })).toHaveAttribute(
     'href',
     '/review?plate=ABC1234',
   )
@@ -41,7 +41,8 @@ test('plate with no reports shows empty copy and no verdict', async ({ page }) =
   await expect(page.getByText('No reports yet')).toBeVisible()
   await expect(page.locator('body')).not.toContainText(/clean/i)
   // The only allowed "safe" is the disclaimer itself; nothing else may call the driver safe.
-  const text = (await page.locator('body').innerText()).replace(/doesn't mean the driver is safe/i, '')
+  // (main only: the site footer's Safe-Harbor disclaimer is about the platform, not a driver)
+  const text = (await page.locator('main').innerText()).replace(/doesn't mean the driver is safe/i, '')
   expect(text).not.toMatch(/\bsafe\b/i)
 })
 

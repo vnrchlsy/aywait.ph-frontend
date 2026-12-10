@@ -16,7 +16,7 @@ describe('buildShareMessage', () => {
         siteUrl: 'https://aywait.ph',
       }),
     ).toBe(
-      'Sumakay ako sa Angkas, plate ABC 1234, 9:41 PM. Papunta sa Ortigas.\nAyWait: 0 reports — https://aywait.ph/plate/ABC1234',
+      'Sumakay ako sa Angkas, plate ABC 1234, 9:41 PM. Papunta sa Ortigas.\nAyWait: 0 reports. https://aywait.ph/plate/ABC1234',
     )
   })
 
@@ -29,7 +29,7 @@ describe('buildShareMessage', () => {
         at,
         siteUrl: 'https://aywait.ph',
       }),
-    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 1 report — https://aywait.ph/plate/ABC1234')
+    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 1 report. https://aywait.ph/plate/ABC1234')
   })
 
   it("treats platform 'other' like no platform", () => {
@@ -42,7 +42,7 @@ describe('buildShareMessage', () => {
         at,
         siteUrl: 'https://aywait.ph',
       }),
-    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports — https://aywait.ph/plate/ABC1234')
+    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports. https://aywait.ph/plate/ABC1234')
   })
 
   it('uses plural reports for counts above one', () => {
@@ -53,7 +53,7 @@ describe('buildShareMessage', () => {
       at,
       siteUrl: 'https://aywait.ph',
     })
-    expect(message).toContain('AyWait: 2 reports — ')
+    expect(message).toContain('AyWait: 2 reports. ')
   })
 
   it('omits the destination sentence when destination is blank', () => {
@@ -66,7 +66,7 @@ describe('buildShareMessage', () => {
         at,
         siteUrl: 'https://aywait.ph',
       }),
-    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports — https://aywait.ph/plate/ABC1234')
+    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports. https://aywait.ph/plate/ABC1234')
   })
 
   it('trims the destination', () => {
@@ -91,6 +91,6 @@ describe('buildShareMessage', () => {
         at,
         siteUrl: 'https://aywait.ph/',
       }),
-    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports — https://aywait.ph/plate/ABC1234')
+    ).toBe('Sumakay ako, plate ABC 1234, 9:41 PM.\nAyWait: 0 reports. https://aywait.ph/plate/ABC1234')
   })
 })

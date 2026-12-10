@@ -44,7 +44,7 @@ export const reportInputSchema = z.object({
     .trim()
     .min(1, { error: 'Describe what happened' })
     .max(500, { error: 'Summary must be 500 characters or fewer' }),
-  attested: z.literal(true, { error: 'Confirm that this report is true' }),
+  attested: z.literal(true, { error: 'Tick the attestation before you send your report' }),
 })
 
 export type ReportInput = z.infer<typeof reportInputSchema>
@@ -86,6 +86,9 @@ export const disputeCodeSchema = z.object({
   code: z.string().trim().regex(/^\d{6}$/, { error: 'Enter the 6-digit code from the email' }),
 })
 
+// Optional free text for the moderator. The database allows 1000; the form and this schema stop at 500.
+export const DISPUTE_DETAILS_MAX = 500
+
 export const disputeSubmitSchema = z.object({
   email,
   plate: z
@@ -101,6 +104,11 @@ export const disputeSubmitSchema = z.object({
     }),
   reportId: z.uuid({ error: REPORT_NOT_FOUND }),
   reason: z.enum(disputeReasons, { error: 'Choose a reason' }),
+  details: z
+    .string()
+    .trim()
+    .max(DISPUTE_DETAILS_MAX, { error: `Details must be ${DISPUTE_DETAILS_MAX} characters or fewer` })
+    .default(''),
 })
 
 export type DisputeSubmitInput = z.infer<typeof disputeSubmitSchema>

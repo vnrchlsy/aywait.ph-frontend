@@ -13,7 +13,7 @@ import {
   type Platform,
   type ReportCategory,
 } from '@/lib/labels'
-import { REPORT_NOT_FOUND, validateProof } from '@/lib/schemas'
+import { DISPUTE_DETAILS_MAX, REPORT_NOT_FOUND, validateProof } from '@/lib/schemas'
 import { requestDisputeCode, submitDispute, verifyDisputeCode } from './actions'
 
 export type PickerReport = { id: string; incident_date: string; platform: Platform; categories: ReportCategory[] }
@@ -23,7 +23,7 @@ type Step = 'report' | 'email' | 'details'
 const STEP_META: Record<Step, { name: string; title: string }> = {
   report: { name: 'Report', title: 'Which report?' },
   email: { name: 'Email', title: 'Confirm your email' },
-  details: { name: 'Reason', title: 'Why are you disputing?' },
+  details: { name: 'Reason', title: 'Tell us why' },
 }
 
 const field =
@@ -84,6 +84,7 @@ export default function DisputeFlow({
   const [codeSent, setCodeSent] = useState(false)
   const [verified, setVerified] = useState(false)
   const [reason, setReason] = useState<DisputeReason | ''>('')
+  const [details, setDetails] = useState('')
   const [hasProof, setHasProof] = useState(false)
   const [error, setError] = useState<{ message: string; field?: string }>()
   const [busy, setBusy] = useState<'' | 'send' | 'confirm' | 'submit'>('')
@@ -129,7 +130,7 @@ export default function DisputeFlow({
   const exitHref = `/plate/${plate}`
 
   function leave() {
-    const dirty = !done && (email.trim() !== '' || hasProof || reason !== '')
+    const dirty = !done && (email.trim() !== '' || hasProof || reason !== '' || details.trim() !== '')
     if (dirty) {
       setConfirmLeave(true)
       return
@@ -261,6 +262,7 @@ export default function DisputeFlow({
     fd.set('plate', plate)
     fd.set('report', reportId)
     fd.set('reason', reason)
+    fd.set('details', details)
     if (file) fd.set('proof', file)
     setBusy('submit')
     try {
@@ -310,7 +312,7 @@ export default function DisputeFlow({
   )
 
   const index = steps.indexOf(step)
-  const stepFields: Record<Step, string[]> = { report: ['report'], email: ['email', 'code'], details: ['reason', 'proof'] }
+  const stepFields: Record<Step, string[]> = { report: ['report'], email: ['email', 'code'], details: ['reason', 'details', 'proof'] }
 
   return (
     <>
@@ -318,9 +320,10 @@ export default function DisputeFlow({
       <div className="space-y-5">
         <div ref={doneRef} tabIndex={-1} role="status" className="border-[3px] border-line bg-surface p-4 shadow-hard focus:outline-none">
           <p className="font-bold text-ink">
-            Dispute received. The report is hidden while we review it, usually within 48 hours. We&apos;ll email you
-            the outcome.
+            Request received. While our moderation team reviews your submission (typically within 24 to 48 hours), the
+            contested entry has been temporarily hidden from public search results.
           </p>
+          <p className="mt-2 text-sm text-ink">We&apos;ll email you the outcome.</p>
         </div>
         <Button variant="primary" href={exitHref} className="w-full">
           Back to the plate
@@ -429,20 +432,23 @@ export default function DisputeFlow({
       <section hidden={step !== 'email'} className="space-y-4">
         {heading('email')}
         <p className="text-sm text-muted">
-          No account needed. We&apos;ll email you a 6-digit code, and later the outcome. Your email is never shown
-          publicly.
+          No account needed. We&apos;ll email you a 6-digit code to confirm it&apos;s you.
         </p>
         <label className={labelCls}>
-          Your email
+          Contact email
           <input
             name="email"
             type="email"
+            aria-describedby="dispute-email-hint"
             autoComplete="email"
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}
             className={field}
           />
         </label>
+        <p id="dispute-email-hint" className="text-sm text-muted">
+          Used solely to confirm this request and notify you of the review outcome. Never shown publicly.
+        </p>
         {fieldError('email')}
         <div ref={widgetEl} className="min-h-[65px]" />
         <Button variant="primary" className="w-full" disabled={busy !== ''} onClick={() => void sendCode()}>
@@ -475,7 +481,7 @@ export default function DisputeFlow({
       <section hidden={step !== 'details'} className="space-y-4">
         {heading('details')}
         <fieldset>
-          <legend className={labelCls}>Reason</legend>
+          <legend className={labelCls}>Reason for request (select one)</legend>
           <div className="mt-2 space-y-2">
             {(Object.keys(DISPUTE_REASON_LABELS) as DisputeReason[]).map((r) => (
               <label key={r} className={option}>
@@ -497,12 +503,36 @@ export default function DisputeFlow({
           {fieldError('reason')}
         </fieldset>
 
+        <div>
+          <label htmlFor="dispute-details" className={labelCls}>
+            Supporting details / reference (optional)
+          </label>
+          <p id="dispute-details-hint" className="mt-1 text-sm text-muted">
+            Share a platform clearance reference, Deed of Sale date, or brief explanation. Do not upload sensitive
+            government IDs unless necessary.
+          </p>
+          <textarea
+            id="dispute-details"
+            name="details"
+            rows={4}
+            maxLength={DISPUTE_DETAILS_MAX}
+            aria-describedby="dispute-details-hint"
+            value={details}
+            onChange={(e) => setDetails(e.target.value)}
+            className={field}
+          />
+          <p className="mt-1 text-right text-xs text-muted">
+            {details.length} / {DISPUTE_DETAILS_MAX}
+          </p>
+          {fieldError('details')}
+        </div>
+
         <div className="border-[3px] border-dashed border-line bg-surface p-4">
           <label htmlFor="dispute-proof" className={labelCls}>
             Proof photo (optional)
           </label>
           <p id="dispute-proof-hint" className="mt-1 text-sm font-semibold text-ink">
-            Cover any ID numbers before uploading — we don&apos;t need them.
+            Cover any ID numbers before uploading. We don&apos;t need them.
           </p>
           <input
             id="dispute-proof"
@@ -549,7 +579,7 @@ export default function DisputeFlow({
         )}
         {step === 'details' && verified && (
           <Button variant="report" type="submit" className="flex-1" disabled={busy !== ''}>
-            {busy === 'submit' ? 'Sending…' : 'Send dispute'}
+            {busy === 'submit' ? 'Sending…' : 'Submit Review Request'}
           </Button>
         )}
       </div>

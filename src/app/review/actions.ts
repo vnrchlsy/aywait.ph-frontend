@@ -119,6 +119,8 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
     plate: text(formData, 'plate'),
     reportId: text(formData, 'report'),
     reason: text(formData, 'reason'),
+    // A form post turns each line break into CRLF; count it as the one character the form counted.
+    details: text(formData, 'details').replace(/\r\n/g, '\n'),
   })
   if (!parsed.success) return firstIssue(parsed.error.issues)
   const input = parsed.data
@@ -170,6 +172,7 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
       p_report_id: input.reportId,
       p_reason: input.reason,
       ...(proofPath ? { p_proof_path: proofPath } : {}),
+      ...(input.details ? { p_message: input.details } : {}),
     })
     if (error) {
       console.error('submit_dispute failed:', loggableDbError(error))

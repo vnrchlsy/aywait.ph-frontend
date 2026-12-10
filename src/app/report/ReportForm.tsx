@@ -320,11 +320,16 @@ export default function ReportForm({
         <h2 ref={(el) => { headings.current[2] = el }} tabIndex={-1} className={h2}>
           {REPORT_STEPS[2].title}
         </h2>
+        <p id="evidence-redact" className="text-sm font-semibold text-ink">
+          Cover names, phone numbers, faces and home addresses before you upload. Keep the plate number and booking
+          details readable.
+        </p>
         <label className="block cursor-pointer border-[3px] border-dashed border-line bg-surface p-4 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
           <span className="block text-sm font-bold text-ink">Booking screenshot</span>
           <input
             name="evidence"
             type="file"
+            aria-describedby="evidence-redact"
             accept="image/png,image/jpeg,image/webp,image/heic"
             className="mt-2 block w-full min-w-0 text-sm text-ink"
           />
@@ -349,7 +354,12 @@ export default function ReportForm({
         <div>
           <label className="flex min-h-11 items-start gap-2 text-sm text-ink">
             <input type="checkbox" name="attested" className="mt-1 size-5 shrink-0 accent-ink" />
-            <span>I confirm this report is true and based on my own ride.</span>
+            <span>
+              <strong>Passenger Attestation:</strong> I confirm that this submission is based on my genuine, personal
+              trip experience and that the attached booking proof has not been altered or fabricated. I have redacted
+              all personal names, phone numbers, faces, and home addresses, and I understand that knowingly submitting
+              false or malicious reports is prohibited and may subject me to legal liability.
+            </span>
           </label>
           {fieldError('attested')}
         </div>
@@ -365,12 +375,14 @@ export default function ReportForm({
         <Button variant="ghost" className="flex-1" onClick={step === 0 ? leave : back}>
           {step === 0 ? 'Cancel' : 'Back'}
         </Button>
+        {/* The keys matter: without them React reuses one button, Next turns into a submit button while it is
+            still being clicked, and the browser then sends the report. */}
         {step < 2 ? (
-          <Button variant="primary" type="button" className="flex-1" onClick={next}>
+          <Button key="next" variant="primary" type="button" className="flex-1" onClick={next}>
             Next
           </Button>
         ) : (
-          <Button variant="report" type="submit" className="flex-1" disabled={busy}>
+          <Button key="send" variant="report" type="submit" className="flex-1" disabled={busy}>
             {busy ? 'Sending…' : 'Send report'}
           </Button>
         )}

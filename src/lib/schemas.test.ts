@@ -100,11 +100,11 @@ describe('validateEvidence', () => {
 describe('DISPUTE_REASON_LABELS', () => {
   it('offers exactly the five dispute reasons with their exact labels', () => {
     expect(DISPUTE_REASON_LABELS).toEqual({
-      new_owner: 'New vehicle owner / recently bought or transferred',
-      borrowed_vehicle: 'Different rider was borrowing or renting the vehicle',
-      cleared_by_platform: 'Cleared or dismissed by Grab / Angkas / Move It / JoyRide',
-      wrong_plate: 'Incorrect plate number / mistaken identity',
-      unredacted_pii: 'Contains unredacted personal info (face, name, phone number)',
+      new_owner: 'Vehicle was recently transferred / new owner or driver',
+      wrong_plate: 'Incident did not occur / mistaken plate number',
+      cleared_by_platform: 'Matter was investigated and cleared by the TNVS platform',
+      unredacted_pii: 'Entry contains unredacted personal information (name, face, or contact details)',
+      other: 'Other privacy or accuracy concern',
     })
   })
 })
@@ -141,10 +141,17 @@ describe('disputeSubmitSchema', () => {
     const r = disputeSubmitSchema.safeParse(valid)
     expect(r.success && r.data.plate).toBe('ABC1234')
   })
+  it('details are optional, trimmed and at most 500 characters', () => {
+    expect(disputeSubmitSchema.parse(valid).details).toBe('')
+    expect(disputeSubmitSchema.parse({ ...valid, details: '  Case 1234 ' }).details).toBe('Case 1234')
+    expect(disputeSubmitSchema.safeParse({ ...valid, details: 'x'.repeat(500) }).success).toBe(true)
+    const r = disputeSubmitSchema.safeParse({ ...valid, details: 'x'.repeat(501) })
+    expect(!r.success && r.error.issues[0].message).toBe('Details must be 500 characters or fewer')
+  })
   it.each(Object.keys(DISPUTE_REASON_LABELS))('accepts reason %s', (reason) => {
     expect(disputeSubmitSchema.safeParse({ ...valid, reason }).success).toBe(true)
   })
-  it.each(['false_report', 'other', 'spam', ''])('rejects reason %j (not offered)', (reason) => {
+  it.each(['false_report', 'borrowed_vehicle', 'spam', ''])('rejects reason %j (not offered)', (reason) => {
     const r = disputeSubmitSchema.safeParse({ ...valid, reason })
     expect(r.success).toBe(false)
     expect(!r.success && r.error.issues[0].message).toBe('Choose a reason')

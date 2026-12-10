@@ -93,6 +93,18 @@ test.describe('verdict banner', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'No reports yet' })).toBeVisible()
   })
 
+  test('the trip log notice sits between the verdict and the reports, and only when there are reports', async ({ page }) => {
+    await page.goto('/plate/VRD3333')
+    const notice = page.getByRole('region', { name: 'Community Trip Log Notice' })
+    await expect(notice).toContainText('Entries below reflect unverified commuter feedback')
+    const n = (await notice.boundingBox())!
+    expect(n.y).toBeGreaterThan((await page.getByRole('heading', { name: 'Flagged' }).boundingBox())!.y)
+    expect(n.y + n.height).toBeLessThanOrEqual((await page.getByRole('article').first().boundingBox())!.y)
+    await page.goto('/plate/VRD0000')
+    await expect(page.getByText('No reports yet')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Community Trip Log Notice' }).filter({ visible: true })).toHaveCount(0)
+  })
+
   test('cards link to a dispute for that report; bottom button for the plate', async ({ page }) => {
     await page.goto('/plate/VRD3333')
     const links = page.getByRole('link', { name: 'Dispute this report' })
@@ -100,7 +112,7 @@ test.describe('verdict banner', () => {
     for (const href of await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) {
       expect(href).toMatch(/^\/review\?plate=VRD3333&report=[0-9a-f-]{36}$/)
     }
-    await expect(page.getByRole('link', { name: 'Dispute / Request review' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Dispute or Request Review' })).toHaveAttribute(
       'href',
       '/review?plate=VRD3333',
     )
@@ -110,7 +122,8 @@ test.describe('verdict banner', () => {
     for (const p of PLATES) {
       await page.goto(`/plate/${p}`)
       await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
-      const text = await page.locator('body').innerText()
+      // main only: the site footer's Safe-Harbor disclaimer is about the platform, not a driver
+      const text = await page.locator('main').innerText()
       expect(text).not.toMatch(/clean/i)
       // Strip the allowed disclaimer, then nothing may call the driver safe.
       expect(text.replace(/doesn't mean the driver is safe/i, '')).not.toMatch(/\bsafe\b/i)

@@ -6,7 +6,7 @@ export function verdictFor(count: number): { tier: VerdictTier; title: string; s
       tier: 'none',
       title: 'No reports yet',
       sentence:
-        "No passenger reports about this plate. That doesn't mean the driver is safe — trust your gut.",
+        "No passenger reports about this plate. That doesn't mean the driver is safe. Trust your gut.",
     }
   }
   const sentence = `${count} passenger ${count === 1 ? 'report' : 'reports'} about this plate passed moderation.`
