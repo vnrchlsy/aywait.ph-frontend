@@ -20,6 +20,12 @@ describe('buildShareMessage', () => {
     )
   })
 
+  it('names Green GSM', () => {
+    expect(
+      buildShareMessage({ plateDisplay: 'ABC 1234', plate: 'ABC1234', platform: 'green_gsm', reportCount: 0, at, siteUrl: 'https://aywait.ph' }),
+    ).toContain('Sumakay ako sa Green GSM, plate ABC 1234')
+  })
+
   it('omits platform and destination when not given, using singular report', () => {
     expect(
       buildShareMessage({
