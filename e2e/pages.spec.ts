@@ -22,3 +22,28 @@ test('footer links reach the static pages', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: h1 })).toBeVisible()
   }
 })
+
+test('privacy explains disputes, hiding and proof deletion', async ({ page }) => {
+  await page.goto('/privacy')
+  const main = page.locator('main')
+  await expect(main).toContainText('dispute')
+  await expect(main).toContainText('hidden while we review')
+  await expect(main).toContainText('30 days')
+  await expect(main).toContainText('needs an email')
+})
+
+test('terms name the three verdict tiers', async ({ page }) => {
+  await page.goto('/terms')
+  const main = page.locator('main')
+  for (const tier of ['No reports yet', 'Reported', 'Flagged']) {
+    await expect(main.getByText(tier, { exact: true })).toBeVisible()
+  }
+})
+
+test('about explains disputes', async ({ page }) => {
+  await page.goto('/about')
+  const main = page.locator('main')
+  await expect(main.getByRole('heading', { name: 'Think a report is wrong?' })).toBeVisible()
+  await expect(main).toContainText('dispute')
+  await expect(main).toContainText('48 hours')
+})

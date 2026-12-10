@@ -25,3 +25,17 @@ export const SOURCE_LABELS: Record<SourceType, string> = {
   verified_booking: 'Verified booking',
   public_post: 'From a public post',
 }
+
+export type DisputeReason = Extract<
+  Database['public']['Enums']['review_reason'],
+  'new_owner' | 'borrowed_vehicle' | 'cleared_by_platform' | 'wrong_plate' | 'unredacted_pii'
+>
+
+/** The only reasons the dispute form offers (older review_reason values stay in the enum for old rows). */
+export const DISPUTE_REASON_LABELS: Record<DisputeReason, string> = {
+  new_owner: 'New vehicle owner / recently bought or transferred',
+  borrowed_vehicle: 'Different rider was borrowing or renting the vehicle',
+  cleared_by_platform: 'Cleared or dismissed by Grab / Angkas / Move It / JoyRide',
+  wrong_plate: 'Incorrect plate number / mistaken identity',
+  unredacted_pii: 'Contains unredacted personal info (face, name, phone number)',
+}

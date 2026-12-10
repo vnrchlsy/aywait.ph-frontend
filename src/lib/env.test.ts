@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { publicEnv, serverEnv } from './env'
+import { notifyEnv, publicEnv, serverEnv, smtpEnv } from './env'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -41,5 +41,45 @@ describe('serverEnv', () => {
     vi.stubEnv('TURNSTILE_SECRET_KEY', 'secret')
     vi.stubEnv(name, '')
     expect(() => serverEnv()).toThrow(`Missing environment variable ${name}`)
+  })
+})
+
+describe('smtpEnv', () => {
+  function stubSmtp() {
+    vi.stubEnv('SMTP_HOST', '127.0.0.1')
+    vi.stubEnv('SMTP_PORT', '54325')
+    vi.stubEnv('SMTP_USER', '')
+    vi.stubEnv('SMTP_PASS', '')
+    vi.stubEnv('SMTP_FROM', 'AyWait PH <no-reply@aywait.local>')
+  }
+  it('returns the settings, with blank auth as undefined', () => {
+    stubSmtp()
+    expect(smtpEnv()).toEqual({
+      host: '127.0.0.1',
+      port: 54325,
+      user: undefined,
+      pass: undefined,
+      from: 'AyWait PH <no-reply@aywait.local>',
+    })
+  })
+  it.each(['SMTP_HOST', 'SMTP_PORT', 'SMTP_FROM'])('throws naming %s when it is missing', (name) => {
+    stubSmtp()
+    vi.stubEnv(name, '')
+    expect(() => smtpEnv()).toThrow(`Missing environment variable ${name}`)
+  })
+})
+
+describe('notifyEnv', () => {
+  it('is all undefined when nothing is set', () => {
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', '')
+    vi.stubEnv('TELEGRAM_CHAT_ID', '')
+    vi.stubEnv('ADMIN_SITE_URL', '')
+    expect(notifyEnv()).toEqual({ telegramBotToken: undefined, telegramChatId: undefined, adminSiteUrl: undefined })
+  })
+  it('returns the values when set', () => {
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', 'tok')
+    vi.stubEnv('TELEGRAM_CHAT_ID', '42')
+    vi.stubEnv('ADMIN_SITE_URL', 'http://localhost:3001')
+    expect(notifyEnv()).toEqual({ telegramBotToken: 'tok', telegramChatId: '42', adminSiteUrl: 'http://localhost:3001' })
   })
 })

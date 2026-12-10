@@ -38,7 +38,7 @@ export default function ReportCard({ report }: { report: PublicReport }) {
               href={report.source_url!}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-11 items-center font-bold text-blue underline"
+              className="inline-flex min-h-11 items-center font-bold text-ink underline"
             >
               View post
             </a>
@@ -47,7 +47,7 @@ export default function ReportCard({ report }: { report: PublicReport }) {
             href={`/review?plate=${report.plate}&report=${report.id}`}
             className="inline-flex min-h-11 items-center text-muted underline"
           >
-            Request a review of this report
+            Dispute this report
           </Link>
         </div>
       </article>

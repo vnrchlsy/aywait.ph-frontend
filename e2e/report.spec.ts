@@ -1,14 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { execSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import path from 'node:path'
-
-function devPassword(): string {
-  const env = readFileSync(path.resolve(process.cwd(), '../aywait.ph-backend/.env'), 'utf8')
-  const m = env.match(/^DEV_USER_PASSWORD=(.*)$/m)
-  if (!m) throw new Error('DEV_USER_PASSWORD not found in backend .env')
-  return m[1].trim().replace(/^["']|["']$/g, '')
-}
+import { devPassword } from './helpers'
 
 async function queryReports(plate: string) {
   const out = execSync('pnpm --dir ../aywait.ph-backend exec supabase status -o env', {
@@ -84,7 +77,7 @@ test('passenger submits a report that stays pending', async ({ page }) => {
   expect(await queryReports('QWE987')).toHaveLength(1)
 
   await page.goto('/plate/QWE987')
-  await expect(page.getByText('No reports for this plate yet')).toBeVisible()
+  await expect(page.getByText('No reports yet')).toBeVisible()
 
   const reports = await queryReports('QWE987')
   expect(reports).toHaveLength(1)
