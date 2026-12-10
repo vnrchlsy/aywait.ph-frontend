@@ -9,7 +9,7 @@ export default function TermsPage() {
     <div className="space-y-4 text-ink">
       <h1 className="text-3xl font-black leading-none text-ink">Terms of use</h1>
       <p className="border-[3px] border-line bg-sign px-3 py-2 text-sm font-semibold text-plate-ink">
-        Draft — last updated December 9, 2026.
+        Draft. Last updated December 10, 2026.
       </p>
 
       <h2 className="pt-2 text-lg font-black text-ink">What reports are</h2>

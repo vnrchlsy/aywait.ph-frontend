@@ -9,15 +9,17 @@ import { getPublicReports } from '@/lib/queries'
 import { REPORT_NOT_FOUND } from '@/lib/schemas'
 import DisputeFlow, { type PickerReport } from './DisputeFlow'
 
-export const metadata = { title: 'Dispute a report · AyWait PH' }
+export const metadata = { title: 'Request record review or removal · AyWait PH' }
 
 export default function ReviewPage({ searchParams }: PageProps<'/review'>) {
   return (
     <div className="mx-auto w-full max-w-md space-y-5">
       <div>
-        <h1 className="text-3xl font-black text-ink">Dispute a report</h1>
+        <h1 className="text-3xl font-black text-ink">Request Record Review or Removal</h1>
         <p className="mt-1 text-muted">
-          For drivers and vehicle owners. Tell us what&apos;s wrong with one report; a moderator reads every dispute.
+          AyWait respects due process, accuracy, and data privacy. If you are the registered vehicle owner or assigned
+          driver for this plate number and believe an entry is inaccurate, misidentified, resolved with your platform,
+          or relates to a previous owner, you may submit a review request below.
         </p>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>

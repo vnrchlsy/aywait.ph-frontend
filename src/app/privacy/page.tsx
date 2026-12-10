@@ -7,7 +7,7 @@ export default function PrivacyPage() {
     <div className="space-y-4 text-ink">
       <h1 className="text-3xl font-black leading-none text-ink">Privacy notice</h1>
       <p className="border-[3px] border-line bg-sign px-3 py-2 text-sm font-semibold text-plate-ink">
-        Draft — last updated December 9, 2026.
+        Draft. Last updated December 10, 2026.
       </p>
       <p>
         This explains what AyWait collects and why, under the Data Privacy Act of 2012
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <li>The booking screenshot you upload with a report.</li>
         <li>
           When you file a dispute: the plate and report you dispute, your reason, your email
-          address, and an optional proof photo. A dispute needs an email. We use it to send you a
+          address, and, if you add them, supporting details and a proof photo. A dispute needs an email. We use it to send you a
           6-digit code and, later, the outcome. It is not used for anything else.
         </li>
       </ul>
@@ -35,9 +35,9 @@ export default function PrivacyPage() {
         Once approved, a report&apos;s plate, app, date, time (when given), area, categories and
         summary are public. The area is free text you write, so don&apos;t put personal details
         in it. You appear only as &ldquo;Passenger&rdquo;. Your email, your booking screenshot, and a
-        disputer&apos;s email and proof photo are seen only by the moderators and are never shown
+        disputer&apos;s email, supporting details and proof photo are seen only by the moderators and are never shown
         publicly. When a dispute comes in, moderators are notified; the notification does not
-        include your email or the proof photo.
+        include your email, your supporting details or the proof photo.
       </p>
 
       <h2 className="pt-2 text-lg font-black text-ink">Disputes</h2>

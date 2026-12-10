@@ -59,8 +59,8 @@ export default function AboutPage() {
       <p>
         The driver or vehicle owner can file a dispute. You don&apos;t need an account. Open{' '}
         <Link href="/review" className="font-semibold text-ink underline">Dispute</Link>, pick the
-        report, confirm your email with a 6-digit code, give a reason and, if you like, add one
-        photo as proof.
+        report, confirm your email with a 6-digit code, give a reason and, if you like, add
+        supporting details and one photo as proof.
       </p>
       <ul className="list-disc space-y-1 pl-5">
         <li>

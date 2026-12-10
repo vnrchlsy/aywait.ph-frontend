@@ -13,7 +13,7 @@ test.describe('share trip alert', () => {
     await expect(page.getByText('Copied. Paste it in Messenger or SMS.')).toBeVisible()
     const text = await page.evaluate(() => navigator.clipboard.readText())
     expect(text.startsWith('Sumakay ako sa Angkas, plate ABC 1234,')).toBe(true)
-    expect(text).toContain('AyWait: 3 reports — ')
+    expect(text).toContain('AyWait: 3 reports. ')
     expect(text).toContain('/plate/ABC1234')
   })
 

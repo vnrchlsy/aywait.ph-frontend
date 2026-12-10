@@ -34,6 +34,6 @@ export function buildShareMessage(o: ShareMessageOptions): string {
   const line1 = `${subject}, plate ${o.plateDisplay}, ${time}.${destinationPart}`
   const reportWord = o.reportCount === 1 ? 'report' : 'reports'
   const siteUrl = o.siteUrl.replace(/\/+$/, '')
-  const line2 = `AyWait: ${o.reportCount} ${reportWord} — ${siteUrl}/plate/${o.plate}`
+  const line2 = `AyWait: ${o.reportCount} ${reportWord}. ${siteUrl}/plate/${o.plate}`
   return `${line1}\n${line2}`
 }

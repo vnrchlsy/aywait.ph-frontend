@@ -28,7 +28,7 @@ Set up the Supabase project first (see "Deploying" in `../aywait.ph-backend/READ
 | `SMTP_HOST` / `SMTP_PORT` | your SMTP provider's host and port | **Required for disputes.** Server only. Sends the 6-digit email code; without these no dispute can be filed. Port 465 uses TLS. |
 | `SMTP_USER` / `SMTP_PASS` | your SMTP credentials | Server only. Leave blank only for an SMTP server without auth (the local mail catcher). |
 | `SMTP_FROM` | e.g. `AyWait PH <no-reply@aywait.ph>` | **Required for disputes.** A sender your SMTP provider allows. |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | a bot token and the private moderators' chat id | Optional. Server only. With both set, each new dispute posts plate, reason and a link to the admin Disputes page (never an email address or the proof photo). Leave unset to turn alerts off; a failed alert is logged and never blocks a dispute. |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | a bot token and the private moderators' chat id | Optional. Server only. With both set, each new dispute posts plate, reason and a link to the admin Disputes page (never an email address, the supporting details or the proof photo). Leave unset to turn alerts off; a failed alert is logged and never blocks a dispute. |
 | `ADMIN_SITE_URL` | `https://admin.aywait.ph` | Needed for a usable link in the Telegram alert. If unset, the alert is sent without a link. |
 
 - `NEXT_PUBLIC_DEV_LOGIN` must be **unset** in production (it shows the email/password dev sign-in, which is for the local stack only).

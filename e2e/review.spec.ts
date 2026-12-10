@@ -133,13 +133,13 @@ async function readCode(email: string): Promise<string> {
   return code!
 }
 
-const sendDispute = (page: Page) => page.getByRole('button', { name: 'Send dispute' })
+const sendDispute = (page: Page) => page.getByRole('button', { name: 'Submit Review Request' })
 const SUCCESS =
-  "Dispute received. The report is hidden while we review it, usually within 48 hours. We'll email you the outcome."
+  'Request received. While our moderation team reviews your submission (typically within 24 to 48 hours), the contested entry has been temporarily hidden from public search results.'
 const CODE_FAILED = "That code didn't work. Check it or send a new code."
 
 async function sendCode(page: Page, email: string) {
-  await page.getByRole('textbox', { name: 'Your email' }).fill(email)
+  await page.getByRole('textbox', { name: 'Contact email' }).fill(email)
   // The Turnstile test key auto-passes; wait for its token before asking for a code.
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue('', { timeout: 20_000 })
   await page.getByRole('button', { name: 'Send code' }).click()
@@ -183,7 +183,7 @@ test('from a card: a wrong code blocks, the right code lets the dispute through 
   await expect(page.getByText('2 passenger reports about this plate')).toBeVisible()
   await page.getByRole('article').filter({ hasText: a.summary }).getByRole('link', { name: 'Dispute this report' }).click()
   await expect(page).toHaveURL(`/review?plate=${P.card}&report=${a.id}`)
-  await expect(page.getByRole('heading', { level: 1, name: 'Dispute a report' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Request Record Review or Removal' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Which report?' })).toBeHidden()
 
   await sendCode(page, email)
@@ -196,7 +196,8 @@ test('from a card: a wrong code blocks, the right code lets the dispute through 
   await confirmCode(page, code)
   await expect(sendDispute(page)).toBeVisible()
   await expect(page.getByText('This report will be hidden from lookup as soon as you submit, while we review it.')).toBeVisible()
-  await page.getByRole('radio', { name: 'New vehicle owner / recently bought or transferred' }).check()
+  await page.getByRole('radio', { name: 'Vehicle was recently transferred / new owner or driver' }).check()
+  await page.getByLabel('Supporting details / reference (optional)').fill('Deed of Sale dated Nov 2.')
   await sendDispute(page).click()
   await expect(page.getByRole('status').filter({ hasText: SUCCESS })).toBeVisible()
 
@@ -205,20 +206,21 @@ test('from a card: a wrong code blocks, the right code lets the dispute through 
   await expect(page.getByText(a.summary)).toHaveCount(0)
   await expect(page.getByText(b.summary)).toBeVisible()
 
-  const [row] = (await (await rest(`/review_requests?select=report_id,reason,contact_email,status&plate=eq.${P.card}`)).json()) as {
+  const [row] = (await (await rest(`/review_requests?select=report_id,reason,message,contact_email,status&plate=eq.${P.card}`)).json()) as {
     report_id: string
     reason: string
+    message: string | null
     contact_email: string
     status: string
   }[]
-  expect(row).toEqual({ report_id: a.id, reason: 'new_owner', contact_email: email, status: 'open' })
+  expect(row).toEqual({ report_id: a.id, reason: 'new_owner', message: 'Deed of Sale dated Nov 2.', contact_email: email, status: 'open' })
 })
 
 test('from the bottom button: pick one report from the list, then dispute it', async ({ page }) => {
   const [a, b] = seeded[P.bottom]
   const email = newEmail('bottom')
   await page.goto(`/plate/${P.bottom}`)
-  await page.getByRole('link', { name: 'Dispute / Request review' }).click()
+  await page.getByRole('link', { name: 'Dispute or Request Review' }).click()
   await expect(page).toHaveURL(`/review?plate=${P.bottom}`)
   await expect(page.getByRole('heading', { name: 'Which report?' })).toBeVisible()
   const options = page.getByRole('radio')
@@ -241,7 +243,7 @@ test('from the bottom button: pick one report from the list, then dispute it', a
   await expect(page.getByRole('button', { name: 'Close' })).toBeVisible()
 
   await confirmEmail(page, email)
-  await page.getByRole('radio', { name: 'Incorrect plate number / mistaken identity' }).check()
+  await page.getByRole('radio', { name: 'Incident did not occur / mistaken plate number' }).check()
   await sendDispute(page).click()
   await expect(page.getByRole('status').filter({ hasText: SUCCESS })).toBeVisible()
 
@@ -265,7 +267,7 @@ test('a second dispute on the same plate is refused', async ({ page }) => {
   await page.goto(`/plate/${P.second}`)
   await page.getByRole('article').filter({ hasText: b.summary }).getByRole('link', { name: 'Dispute this report' }).click()
   await confirmEmail(page, newEmail('second'))
-  await page.getByRole('radio', { name: 'Different rider was borrowing or renting the vehicle' }).check()
+  await page.getByRole('radio', { name: 'Other privacy or accuracy concern' }).check()
   // With a proof photo: it is uploaded before the database refuses, so it must be deleted again.
   const before = await proofObjects()
   await page.getByLabel('Proof photo (optional)').setInputFiles('e2e/fixtures/receipt.png')
@@ -295,7 +297,7 @@ test('a plate whose last dispute was settled within 30 days is refused before an
 
   await page.goto(`/review?plate=${P.recent}&report=${b.id}`)
   await confirmEmail(page, newEmail('recent'))
-  await page.getByRole('radio', { name: 'New vehicle owner / recently bought or transferred' }).check()
+  await page.getByRole('radio', { name: 'Vehicle was recently transferred / new owner or driver' }).check()
   const before = await proofObjects()
   await page.getByLabel('Proof photo (optional)').setInputFiles('e2e/fixtures/receipt.png')
   await sendDispute(page).click()
@@ -309,8 +311,8 @@ test('proof: 6 MB is refused before upload; a small PNG is stored privately for 
   const [a] = seeded[P.proof]
   await page.goto(`/review?plate=${P.proof}&report=${a.id}`)
   await confirmEmail(page, newEmail('proof'))
-  await page.getByRole('radio', { name: 'Cleared or dismissed by Grab / Angkas / Move It / JoyRide' }).check()
-  await expect(page.getByText("Cover any ID numbers before uploading — we don't need them.")).toBeVisible()
+  await page.getByRole('radio', { name: 'Matter was investigated and cleared by the TNVS platform' }).check()
+  await expect(page.getByText("Cover any ID numbers before uploading. We don't need them.")).toBeVisible()
 
   const posts: string[] = []
   page.on('request', (r) => {
@@ -343,7 +345,7 @@ test('proof: a photo near the 5 MB limit gets through the server', async ({ page
   const [a] = seeded[P.bigProof]
   await page.goto(`/review?plate=${P.bigProof}&report=${a.id}`)
   await confirmEmail(page, newEmail('bigproof'))
-  await page.getByRole('radio', { name: 'Contains unredacted personal info (face, name, phone number)' }).check()
+  await page.getByRole('radio', { name: 'Entry contains unredacted personal information (name, face, or contact details)' }).check()
   const jpeg = Buffer.alloc(Math.floor(4.9 * 1024 * 1024))
   jpeg.set([0xff, 0xd8, 0xff, 0xe0])
   await page.getByLabel('Proof photo (optional)').setInputFiles({ name: 'deed.jpg', mimeType: 'image/jpeg', buffer: jpeg })
@@ -374,10 +376,10 @@ test('the Dispute tab with no plate asks for a plate first', async ({ page }) =>
   await page.goto('/')
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dispute' }).click()
   await expect(page).toHaveURL(/\/review$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Dispute a report' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Request Record Review or Removal' })).toBeVisible()
   const plate = page.getByRole('textbox', { name: 'Plate number' })
   await expect(plate).toBeVisible()
-  await expect(page.getByRole('textbox', { name: 'Your email' })).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Contact email' })).toHaveCount(0)
 
   await plate.fill('ab')
   await page.getByRole('button', { name: 'Find reports' }).click()
@@ -412,7 +414,7 @@ test('Turnstile re-renders after client-side navigation away from and back to /r
   const [a] = seeded[P.lookup]
   const url = `/review?plate=${P.lookup}&report=${a.id}`
   await page.goto(url)
-  await expect(page.getByRole('textbox', { name: 'Your email' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Contact email' })).toBeVisible()
 
   // Leave via a client-side link (api.js stays loaded), then come back client-side.
   await page.getByRole('contentinfo').getByRole('link', { name: 'About' }).click()
@@ -466,7 +468,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(sendDispute(page)).toBeVisible()
     await check('reason and proof')
 
-    await page.getByRole('radio', { name: 'New vehicle owner / recently bought or transferred' }).check()
+    await page.getByRole('radio', { name: 'Vehicle was recently transferred / new owner or driver' }).check()
     await sendDispute(page).click()
     await expect(page.getByRole('status').filter({ hasText: SUCCESS })).toBeVisible()
     await check('done')
