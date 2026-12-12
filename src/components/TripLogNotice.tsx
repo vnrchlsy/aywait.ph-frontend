@@ -9,7 +9,7 @@ export default function TripLogNotice() {
         Entries below reflect unverified commuter feedback tied to a vehicle plate number, not adjudicated legal or
         administrative findings. Vehicle ownership or assigned drivers may change over time. Always exercise personal
         judgment and report urgent safety concerns directly to Grab, Angkas, Move It, JoyRide, Green GSM, the
-        LTFRB, or the PNP.
+        LTFRB, or the PNP. Reports older than 18 months are not shown.
       </p>
     </section>
   )

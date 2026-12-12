@@ -8,7 +8,7 @@ import { formatDate } from '@/lib/formatDate'
 import { newEvidencePath, validateEvidence } from '@/lib/evidence'
 import { normalizePlate } from '@/lib/plate'
 import { REPORT_STEPS, stepForField, validateReportStep, type StepIndex } from '@/lib/reportSteps'
-import { parseReportForm } from '@/lib/schemas'
+import { oldestReportableDate, parseReportForm } from '@/lib/schemas'
 import { createBrowserSupabase } from '@/lib/supabase/client'
 import { submitReport } from './actions'
 
@@ -256,7 +256,7 @@ export default function ReportForm({
         <div className="flex gap-3">
           <label className={`${labelCls} min-w-0 flex-1`}>
             Date of the ride
-            <input name="incidentDate" type="date" defaultValue={today} max={today} className={field} />
+            <input name="incidentDate" type="date" defaultValue={today} min={oldestReportableDate(today)} max={today} className={field} />
             {fieldError('incidentDate')}
           </label>
           <label className={`${labelCls} min-w-0 flex-1`}>
@@ -358,7 +358,8 @@ export default function ReportForm({
               <strong>Passenger Attestation:</strong> I confirm that this submission is based on my genuine, personal
               trip experience and that the attached booking proof has not been altered or fabricated. I have redacted
               all personal names, phone numbers, faces, and home addresses, and I understand that knowingly submitting
-              false or malicious reports is prohibited and may subject me to legal liability.
+              false or malicious reports is prohibited and may subject me to legal liability. I agree to the{' '}
+              <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms of use</a>.
             </span>
           </label>
           {fieldError('attested')}

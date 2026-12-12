@@ -3,13 +3,12 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { TABS } from './nav'
+import { TABS, hideMainNav } from './nav'
 
 function Bar() {
   const pathname = usePathname()
   const params = useSearchParams()
-  if (pathname.startsWith('/report')) return null
-  if (pathname.startsWith('/review') && params.has('report')) return null
+  if (hideMainNav(pathname, params)) return null
 
   return (
     <>

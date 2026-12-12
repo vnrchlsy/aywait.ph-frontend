@@ -2,8 +2,8 @@
 
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { TABS } from './nav'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { TABS, hideMainNav } from './nav'
 
 function Links({ pathname }: { pathname: string | null }) {
   return (
@@ -31,7 +31,10 @@ function Links({ pathname }: { pathname: string | null }) {
 }
 
 function ActiveLinks() {
-  return <Links pathname={usePathname()} />
+  const pathname = usePathname()
+  const params = useSearchParams()
+  if (hideMainNav(pathname, params)) return null
+  return <Links pathname={pathname} />
 }
 
 export default function HeaderNav() {

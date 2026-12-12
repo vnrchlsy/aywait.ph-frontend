@@ -14,6 +14,16 @@ export function manilaToday(now: Date = new Date()): string {
   }).format(now)
 }
 
+/** Earliest ride date still shown publicly: `today - 18 months`, clamped to month end like Postgres intervals. */
+export function oldestReportableDate(today: string): string {
+  const [y, m, d] = today.split('-').map(Number)
+  const months = y * 12 + (m - 1) - 18
+  const year = Math.floor(months / 12)
+  const month = months % 12
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(Math.min(d, lastDay)).padStart(2, '0')}`
+}
+
 function isRealDate(v: string): boolean {
   const [y, m, d] = v.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d))
@@ -31,6 +41,7 @@ export const reportInputSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Enter the date of the ride' })
     .refine(isRealDate, { error: 'Enter a valid date' })
     .refine((v) => v >= '2020-01-01', { error: "Date can't be before 2020" })
+    .refine((v) => v >= oldestReportableDate(manilaToday()), { error: 'We only show rides from the last 18 months' })
     .refine((v) => v <= manilaToday(), { error: "Date can't be in the future" }),
   incidentTime: z
     .string()

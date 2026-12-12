@@ -8,6 +8,10 @@ import TripLogNotice from '@/components/TripLogNotice'
 import VerdictBanner from '@/components/VerdictBanner'
 import { normalizePlate } from '@/lib/plate'
 import { getPlateSummary, getPublicReports } from '@/lib/queries'
+import type { Metadata } from 'next'
+
+// Keep plate pages, which name a vehicle alongside allegations, out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 export default function PlatePage({ params }: PageProps<'/plate/[plate]'>) {
   return (

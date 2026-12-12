@@ -54,6 +54,7 @@ export default function AboutPage() {
         These labels only count reports. AyWait does not rate or score drivers, and it does not
         say a plate is safe or unsafe.
       </p>
+      <p>Reports about rides older than 18 months are no longer shown.</p>
 
       <h2 className="pt-2 text-lg font-black text-ink">Think a report is wrong?</h2>
       <p>

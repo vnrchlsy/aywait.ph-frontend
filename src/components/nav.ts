@@ -3,3 +3,8 @@ export const TABS = [
   { href: '/report', label: 'Report', match: (p: string) => p.startsWith('/report'), icon: 'M5 21V4m0 0h12l-2 4 2 4H5' },
   { href: '/review', label: 'Dispute', match: (p: string) => p.startsWith('/review'), icon: 'M12 3 2 20h20L12 3Zm0 6v5m0 3v.01' },
 ]
+
+/** Report and dispute flows have their own Close; main navigation steps aside so it can't skip the discard prompt. */
+export function hideMainNav(pathname: string, params: { has(name: string): boolean }): boolean {
+  return pathname.startsWith('/report') || (pathname.startsWith('/review') && params.has('report'))
+}

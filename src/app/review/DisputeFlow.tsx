@@ -553,6 +553,10 @@ export default function DisputeFlow({
         <p className="border-[3px] border-[#111111] bg-sign p-3 text-sm font-semibold text-plate-ink">
           This report will be hidden from lookup as soon as you submit, while we review it.
         </p>
+        <p className="text-sm text-ink">
+          By submitting you agree to the <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms</a> and{' '}
+          <a href="/privacy" className="font-semibold underline" target="_blank" rel="noopener">Privacy notice</a>.
+        </p>
       </section>
 
       {error && !stepFields[step].includes(error.field ?? '') && (

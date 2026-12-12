@@ -45,6 +45,11 @@ export default function SignIn({ next = '/report' }: { next?: string }) {
       <Button variant="primary" onClick={google} className="w-full">
         Continue with Google
       </Button>
+      <p className="text-sm text-ink">
+        By continuing you confirm you&apos;re 18 or older and agree to the 
+        <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms</a> and 
+        <a href="/privacy" className="font-semibold underline" target="_blank" rel="noopener">Privacy notice</a>.
+      </p>
       <p className="text-sm text-muted">
         You&apos;ll show up only as &quot;Passenger&quot;. Your name and email are never shown.
       </p>
