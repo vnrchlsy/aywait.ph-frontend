@@ -3,12 +3,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-
-const TABS = [
-  { href: '/', label: 'Check', match: (p: string) => p === '/' || p.startsWith('/plate'), icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 5 5' },
-  { href: '/report', label: 'Report', match: (p: string) => p.startsWith('/report'), icon: 'M5 21V4m0 0h12l-2 4 2 4H5' },
-  { href: '/review', label: 'Dispute', match: (p: string) => p.startsWith('/review'), icon: 'M12 3 2 20h20L12 3Zm0 6v5m0 3v.01' },
-]
+import { TABS } from './nav'
 
 function Bar() {
   const pathname = usePathname()
@@ -18,10 +13,10 @@ function Bar() {
 
   return (
     <>
-      <style>{':root{--tabbar-h:calc(64px + env(safe-area-inset-bottom))}'}</style>
+      <style>{':root{--tabbar-h:calc(64px + env(safe-area-inset-bottom))}@media (min-width:48rem){:root{--tabbar-h:0px}}'}</style>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+        className="fixed md:hidden inset-x-0 bottom-0 z-40 border-t-[3px] border-line bg-surface pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto grid h-16 max-w-[480px] grid-cols-3">
           {TABS.map((t, i) => {
