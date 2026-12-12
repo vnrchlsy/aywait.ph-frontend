@@ -24,3 +24,42 @@ test.describe('search engines', () => {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
   })
 })
+
+test.describe('launch wording', () => {
+  test('terms are final and cover the launch clauses', async ({ page }) => {
+    await page.goto('/terms')
+    const main = page.locator('main')
+    await expect(main).not.toContainText('Draft')
+    for (const text of ['[OPERATOR NAME]', '[LAUNCH DATE]', '18 or older', '911', '18 months', 'laws of the Philippines', 'trademarks']) {
+      await expect(main, text).toContainText(text)
+    }
+  })
+
+  test('privacy names the controller and covers drivers', async ({ page }) => {
+    await page.goto('/privacy')
+    const main = page.locator('main')
+    await expect(main).not.toContainText('Draft')
+    for (const text of [
+      '[OPERATOR NAME]',
+      'Data Protection Officer',
+      'legitimate interest',
+      'drivers and vehicle owners',
+      'outside the Philippines',
+      'National Privacy Commission',
+      '18 months',
+      'tracking cookies',
+    ]) {
+      await expect(main, text).toContainText(text)
+    }
+  })
+
+  test('the plate page notice says old reports are not shown', async ({ page }) => {
+    await page.goto('/plate/ABC1234')
+    await expect(page.getByRole('region', { name: 'Community Trip Log Notice' })).toContainText('older than 18 months')
+  })
+
+  test('about says old reports are not shown', async ({ page }) => {
+    await page.goto('/about')
+    await expect(page.locator('main')).toContainText('older than 18 months')
+  })
+})
