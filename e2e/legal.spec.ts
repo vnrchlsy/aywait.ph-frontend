@@ -63,3 +63,11 @@ test.describe('launch wording', () => {
     await expect(page.locator('main')).toContainText('older than 18 months')
   })
 })
+
+test('sign-in asks for 18+ and agreement to the terms', async ({ page }) => {
+  await page.goto('/report')
+  const line = page.getByText("By continuing you confirm you're 18 or older and agree to the")
+  await expect(line).toBeVisible()
+  await expect(line.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+  await expect(line.getByRole('link', { name: 'Privacy notice' })).toHaveAttribute('href', '/privacy')
+})

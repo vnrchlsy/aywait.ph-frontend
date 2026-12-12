@@ -69,6 +69,9 @@ test('failed sign-in callback shows an error', async ({ page }) => {
 test('passenger submits a report that stays pending', async ({ page }) => {
   await signInPassenger(page)
   await fillForm(page, 'receipt.png')
+  const attestation = page.locator('label').filter({ has: page.locator('input[name="attested"]') })
+  await expect(attestation).toContainText('I agree to the Terms of use')
+  await expect(attestation.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms')
   await page.getByRole('button', { name: 'Send report' }).click()
   await expect(page).toHaveURL(/\/report\/sent\?plate=QWE987/)
   await expect(page.getByRole('heading', { name: 'Salamat! Your report is in.' })).toBeVisible()

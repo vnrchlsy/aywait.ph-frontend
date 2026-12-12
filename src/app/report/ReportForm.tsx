@@ -358,7 +358,8 @@ export default function ReportForm({
               <strong>Passenger Attestation:</strong> I confirm that this submission is based on my genuine, personal
               trip experience and that the attached booking proof has not been altered or fabricated. I have redacted
               all personal names, phone numbers, faces, and home addresses, and I understand that knowingly submitting
-              false or malicious reports is prohibited and may subject me to legal liability.
+              false or malicious reports is prohibited and may subject me to legal liability. I agree to the{' '}
+              <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms of use</a>.
             </span>
           </label>
           {fieldError('attested')}
