@@ -5,6 +5,7 @@ import {
   disputeEmailSchema,
   disputeSubmitSchema,
   manilaToday,
+  oldestReportableDate,
   parseReportForm,
   reportInputSchema,
   validateEvidence,
@@ -46,6 +47,22 @@ describe('reportInputSchema', () => {
   })
   it('rejects dates before 2020', () => {
     expect(reportInputSchema.safeParse({ ...valid, incidentDate: '2019-12-31' }).success).toBe(false)
+  })
+  it('accepts a ride exactly 18 months ago', () => {
+    const oldest = oldestReportableDate(manilaToday())
+    expect(reportInputSchema.safeParse({ ...valid, incidentDate: oldest }).success).toBe(true)
+  })
+  it('rejects a ride more than 18 months ago, since it would never be shown', () => {
+    const [y, m, d] = oldestReportableDate(manilaToday()).split('-').map(Number)
+    const dayBefore = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10)
+    const r = reportInputSchema.safeParse({ ...valid, incidentDate: dayBefore })
+    expect(r.success).toBe(false)
+    expect(r.error?.issues[0].message).toBe("We only show rides from the last 18 months")
+  })
+  it('counts 18 months back like Postgres, clamping to the end of the month', () => {
+    expect(oldestReportableDate('2026-12-12')).toBe('2025-06-12')
+    expect(oldestReportableDate('2026-08-31')).toBe('2025-02-28')
+    expect(oldestReportableDate('2025-08-31')).toBe('2024-02-29')
   })
   it('rejects plate AB', () => {
     expect(reportInputSchema.safeParse({ ...valid, plate: 'AB' }).success).toBe(false)

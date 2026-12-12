@@ -8,7 +8,7 @@ import { formatDate } from '@/lib/formatDate'
 import { newEvidencePath, validateEvidence } from '@/lib/evidence'
 import { normalizePlate } from '@/lib/plate'
 import { REPORT_STEPS, stepForField, validateReportStep, type StepIndex } from '@/lib/reportSteps'
-import { parseReportForm } from '@/lib/schemas'
+import { oldestReportableDate, parseReportForm } from '@/lib/schemas'
 import { createBrowserSupabase } from '@/lib/supabase/client'
 import { submitReport } from './actions'
 
@@ -256,7 +256,7 @@ export default function ReportForm({
         <div className="flex gap-3">
           <label className={`${labelCls} min-w-0 flex-1`}>
             Date of the ride
-            <input name="incidentDate" type="date" defaultValue={today} max={today} className={field} />
+            <input name="incidentDate" type="date" defaultValue={today} min={oldestReportableDate(today)} max={today} className={field} />
             {fieldError('incidentDate')}
           </label>
           <label className={`${labelCls} min-w-0 flex-1`}>
