@@ -99,8 +99,8 @@ export default function PrivacyPage() {
 
       <h2 className={H2}>Cookies</h2>
       <p>
-        We use only the cookies needed to keep you signed in. No ads, no analytics and no tracking
-        cookies.
+        We use only the cookies needed to keep you signed in and to run the bot check on the dispute
+        form. No ads, no analytics and no tracking cookies.
       </p>
 
       <h2 className={H2}>If something goes wrong</h2>

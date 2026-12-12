@@ -48,6 +48,7 @@ test.describe('launch wording', () => {
       'National Privacy Commission',
       '18 months',
       'tracking cookies',
+      'cookies needed to keep you signed in and to run the bot check on the dispute form',
     ]) {
       await expect(main, text).toContainText(text)
     }
