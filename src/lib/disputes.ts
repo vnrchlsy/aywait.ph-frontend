@@ -20,7 +20,7 @@ export function newCode(): string {
 
 const MESSAGES: Record<string, string> = {
   dispute_active: 'This plate already has a dispute in review.',
-  dispute_recent: 'A dispute for this plate was filed in the last 30 days.',
+  dispute_recent: 'This report was already disputed in the last 30 days. If you have new information, email hello@aywait.ph.',
   code_not_verified: 'Confirm the code we emailed you first.',
   report_not_disputable: REPORT_NOT_FOUND,
   rate_limited: "You've sent 3 disputes today. Try again tomorrow.",
@@ -42,7 +42,7 @@ const MINUTE = 60_000
 
 /**
  * Read-only check run before anything is stored: a code confirmed in the last 30 minutes and unused
- * (same predicate as submit_dispute), then the plate's open / last-30-days disputes. submit_dispute stays
+ * (same predicate as submit_dispute), then an open dispute on the plate or one on this report in the last 30 days. submit_dispute stays
  * the authority (it re-checks under its locks); this only stops an unconfirmed or doomed submit from
  * writing a proof photo first. Returns the error token, or null to go ahead.
  */
@@ -50,6 +50,7 @@ export async function precheckDispute(
   db: SupabaseClient<Database>,
   email: string,
   plate: string,
+  reportId: string,
   now: Date = new Date(),
 ): Promise<'code_not_verified' | 'dispute_active' | 'dispute_recent' | 'db_error' | null> {
   const { data: codes, error: codeError } = await db
@@ -65,13 +66,13 @@ export async function precheckDispute(
   const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * MINUTE).toISOString()
   const { data: disputes, error: plateError } = await db
     .from('review_requests')
-    .select('status')
+    .select('status, report_id')
     .eq('plate', plate)
     .not('report_id', 'is', null)
     .or(`status.eq.open,created_at.gt."${monthAgo}"`)
   if (plateError) return 'db_error'
   if (disputes?.some((d) => d.status === 'open')) return 'dispute_active'
-  if (disputes?.length) return 'dispute_recent'
+  if (disputes?.some((d) => d.report_id === reportId)) return 'dispute_recent'
   return null
 }
 

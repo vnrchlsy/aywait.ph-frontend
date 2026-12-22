@@ -16,7 +16,7 @@ function service() {
 }
 
 const PLATES = ['VRD3333', 'VRD1111', 'VRD0000']
-const SEEDED = [...PLATES, 'VRD4444']
+const SEEDED = [...PLATES, 'VRD4444', 'VRD2222']
 
 test.describe.configure({ mode: 'serial' })
 
@@ -31,7 +31,7 @@ test.describe('verdict banner', () => {
     await clean()
     const res = await fetch(`${base}/profiles?select=id&role=eq.admin&limit=1`, { headers })
     const [{ id: submitted_by }] = (await res.json()) as { id: string }[]
-    const row = (plate: string, status: string, n: number) => ({
+    const row = (plate: string, status: string, n: number, post = false) => ({
       plate,
       plate_display: `${plate.slice(0, 3)} ${plate.slice(3)}`,
       platform: 'move_it',
@@ -39,15 +39,18 @@ test.describe('verdict banner', () => {
       categories: ['overcharging'],
       summary: `Seeded ${status} report ${n} for ${plate}.`,
       status,
-      source_type: 'verified_booking',
+      source_type: post ? 'public_post' : 'verified_booking',
+      source_url: post ? `https://www.facebook.com/example/posts/${plate}-${n}` : null,
+      source_site: post ? 'facebook' : null,
       evidence_path: `${submitted_by}/verdict-${plate}-${n}.png`,
       submitted_by,
     })
     const rows = [
-      row('VRD3333', 'verified', 1),
-      row('VRD3333', 'verified', 2),
-      row('VRD3333', 'verified', 3),
+      row('VRD3333', 'verified', 1, true),
+      row('VRD3333', 'verified', 2, true),
+      row('VRD3333', 'verified', 3, true),
       ...[1, 2, 3, 4, 5].map((n) => row('VRD4444', 'verified', n)),
+      row('VRD2222', 'contested', 1),
       row('VRD1111', 'verified', 1),
       row('VRD1111', 'contested', 2),
       row('VRD1111', 'archived', 3),
@@ -75,7 +78,32 @@ test.describe('verdict banner', () => {
 
   test.afterAll(clean)
 
-  test('3 verified reports are Flagged', async ({ page }) => {
+  test('five reports from one passenger are not Flagged', async ({ page }) => {
+    await page.goto('/plate/VRD4444')
+    await expect(page.getByRole('heading', { level: 2, name: 'Reported' })).toBeVisible()
+    await expect(page.getByText('All from the same passenger.')).toBeVisible()
+  })
+
+  test('a plate whose only report is disputed says Under review, not No reports yet', async ({ page }) => {
+    await page.goto('/plate/VRD2222')
+    await expect(page.getByRole('heading', { level: 2, name: 'Under review' })).toBeVisible()
+    await expect(page.getByText('No reports yet')).toHaveCount(0)
+    await expect(page.getByText('Seeded contested report')).toHaveCount(0)
+  })
+
+  test('the public key cannot copy reports in bulk', async () => {
+    const out = execSync('pnpm --dir ../aywait.ph-backend exec supabase status -o env', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const anon = out.match(/^ANON_KEY="?([^"\n]*)"?$/m)![1]
+    for (const view of ['public_reports', 'plate_summary']) {
+      const res = await fetch(`${base}/${view}?select=*`, { headers: { apikey: anon, Authorization: `Bearer ${anon}` } })
+      expect((await res.json()).code, view).toBe('42501')
+    }
+  })
+
+  test('3 verified reports from different sources are Flagged', async ({ page }) => {
     await page.goto('/plate/VRD3333')
     await expect(page.getByRole('heading', { level: 2, name: '⚠ Flagged' })).toBeVisible()
     await expect(page.getByText('3 passenger reports')).toBeVisible()

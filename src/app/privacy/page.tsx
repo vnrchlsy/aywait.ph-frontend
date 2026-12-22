@@ -49,9 +49,9 @@ export default function PrivacyPage() {
 
       <h2 className={H2}>Who sees it</h2>
       <p>
-        Once approved, a report&apos;s plate, app, date, time (when given), area, categories and
-        summary are public. The area is free text you write, so don&apos;t put personal details
-        in it. You appear only as &ldquo;Passenger&rdquo;. Your email, your booking screenshot, and a
+        Once approved, a report&apos;s plate, app, date, categories and summary are public. Harassment
+        reports show only the month, not the date. The time and area are seen only by the moderators.
+        The summary is free text you write, so don&apos;t put personal details in it. You appear only as &ldquo;Passenger&rdquo;. Your email, your booking screenshot, and a
         disputer&apos;s email, supporting details and proof photo are seen only by the moderators and are never shown
         publicly. When a dispute comes in, moderators are notified; the notification does not
         include your email, your supporting details or the proof photo.

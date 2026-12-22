@@ -39,9 +39,6 @@ vi.mock('@/lib/supabase/admin', () => ({
     storage: { from: () => ({ upload: (p: string, ...r: unknown[]) => upload(p, ...r), remove: (p: string[]) => remove(p) }) },
   }),
 }))
-vi.mock('@/lib/supabase/server', () => ({
-  createServerSupabase: async () => ({ from: (t: string) => builder(t) }),
-}))
 
 import { submitDispute } from './actions'
 
@@ -82,9 +79,9 @@ describe('submitDispute', () => {
 
   it.each([
     ['open', 'dispute_active', 'This plate already has a dispute in review.'],
-    ['kept', 'dispute_recent', 'A dispute for this plate was filed in the last 30 days.'],
+    ['kept', 'dispute_recent', 'This report was already disputed in the last 30 days. If you have new information, email hello@aywait.ph.'],
   ])('stores nothing when the plate is blocked (%s → %s)', async (status, _token, message) => {
-    results.review_requests = { data: [{ status }], error: null }
+    results.review_requests = { data: [{ status, report_id: '0b9a7c55-5a8e-4c2b-9d1e-2f0b8c6d4e3a' }], error: null }
     expect(await submitDispute(form())).toEqual({ ok: false, error: message })
     expect(upload).not.toHaveBeenCalled()
     expect(rpc).not.toHaveBeenCalled()

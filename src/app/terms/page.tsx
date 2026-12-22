@@ -62,9 +62,11 @@ export default function TermsPage() {
 
       <h2 className={H2}>Plate labels</h2>
       <p>
-        A plate page shows one of three labels, based only on how many reports about that plate
-        passed moderation: <strong>No reports yet</strong> (none), <strong>Reported</strong> (1 or
-        2) and <strong>Flagged</strong> (3 or more). The label is a count, not a finding, and not
+        A plate page shows one of three labels, based only on how many different
+        reporters&apos; reports about that plate passed moderation: <strong>No reports yet</strong> (none),{' '}
+        <strong>Reported</strong> (1 or 2) and <strong>Flagged</strong> (3 or more). Several reports from one
+        passenger count once. If the only reports are hidden during a dispute, the page
+        says <strong>Under review</strong>. The label is a count, not a finding, and not
         a statement by AyWait about anyone. No reports does not mean a driver is safe.
       </p>
 
@@ -81,8 +83,9 @@ export default function TermsPage() {
         real email address and a true reason. The disputed report is hidden while a moderator
         reviews it, usually within 48 hours. The moderator then upholds the dispute (the report is
         removed) or rejects it (the report is shown again) and emails the outcome. Hiding a report
-        during review is not a finding that it was wrong. A plate can have one dispute in review at
-        a time and one dispute every 30 days. Don&apos;t file false disputes or upload anything
+        during review is not a finding that it was wrong; the plate page says only that a report is
+        under review. A plate can have one dispute in review at a time, and the same report can be
+        disputed once every 30 days. Don&apos;t file false disputes or upload anything
         that isn&apos;t yours.
       </p>
 

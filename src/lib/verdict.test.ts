@@ -26,4 +26,20 @@ describe('verdictFor', () => {
     expect(v.title).toBe('⚠ Flagged')
     expect(v.sentence).toBe(`${n} passenger reports about this plate passed moderation.`)
   })
+  it('one passenger can never flag a plate alone', () => {
+    const v = verdictFor(5, 1)
+    expect(v.tier).toBe('reported')
+    expect(v.sentence).toBe('5 passenger reports about this plate passed moderation. All from the same passenger.')
+  })
+  it('says how many sources there are when some repeat', () => {
+    expect(verdictFor(4, 3)).toMatchObject({ tier: 'flagged', sentence: expect.stringContaining('From 3 different sources.') })
+  })
+  it('never says "No reports yet" while the only report is under review', () => {
+    const v = verdictFor(0, 0, 1)
+    expect(v).toMatchObject({ tier: 'none', title: 'Under review' })
+    expect(v.sentence).toContain('1 report about this plate is hidden while we review a dispute.')
+  })
+  it('mentions reports under review next to visible ones', () => {
+    expect(verdictFor(1, 1, 2).sentence).toContain('2 more are hidden while we review a dispute.')
+  })
 })

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import { useRouter } from 'next/navigation'
 import { Button, Card, Plate, StepProgress } from '@/components/ui'
-import { formatDate } from '@/lib/formatDate'
+import { formatReportDate } from '@/lib/formatDate'
 import {
   CATEGORY_LABELS,
   DISPUTE_REASON_LABELS,
@@ -388,7 +388,7 @@ export default function DisputeFlow({
           <p className="font-mono text-xs font-bold uppercase tracking-wide text-muted">Disputing</p>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
             <Plate value={plate} size="sm" />
-            <span className="font-mono font-bold">{formatDate(selected.incident_date)}</span>
+            <span className="font-mono font-bold">{formatReportDate(selected.incident_date, selected.categories)}</span>
           </p>
           <p className="mt-1 text-sm text-ink">{reportLine(selected)}</p>
         </Card>
@@ -417,7 +417,7 @@ export default function DisputeFlow({
                     className={radio}
                   />
                   <span>
-                    <span className="font-mono font-bold">{formatDate(r.incident_date)}</span>
+                    <span className="font-mono font-bold">{formatReportDate(r.incident_date, r.categories)}</span>
                     {' · '}
                     {reportLine(r)}
                   </span>
@@ -551,7 +551,8 @@ export default function DisputeFlow({
         </div>
 
         <p className="border-[3px] border-[#111111] bg-sign p-3 text-sm font-semibold text-plate-ink">
-          This report will be hidden from lookup as soon as you submit, while we review it.
+          This report will be hidden from lookup as soon as you submit, while we review it. The plate
+          page will say only that a report is under review.
         </p>
         <p className="text-sm text-ink">
           By submitting you agree to the <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms</a> and{' '}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import SafetyHelp from '@/components/SafetyHelp'
 import { Button, Card, PlateInput, StepProgress, Tag } from '@/components/ui'
 import { CATEGORY_LABELS, PLATFORM_LABELS, type Platform, type ReportCategory } from '@/lib/labels'
 import { formatDate } from '@/lib/formatDate'
@@ -268,9 +269,12 @@ export default function ReportForm({
 
         <label className={labelCls}>
           Area (optional)
-          <input name="area" maxLength={80} className={field} />
+          <input name="area" maxLength={80} aria-describedby="private-hint" className={field} />
           {fieldError('area')}
         </label>
+        <p id="private-hint" className="text-xs text-muted">
+          Only moderators see the time and area. Harassment reports show only the month, not the date.
+        </p>
       </section>
 
       <section hidden={step !== 1} className="space-y-4">
@@ -299,6 +303,8 @@ export default function ReportForm({
           {fieldError('categories')}
         </fieldset>
 
+        {categories.includes('harassment') && <SafetyHelp harassment />}
+
         <label className={labelCls}>
           Summary
           <textarea
@@ -309,7 +315,7 @@ export default function ReportForm({
             className={field}
           />
           <span className="mt-1 flex justify-between gap-2 text-xs font-normal text-muted">
-            <span>Stick to what happened. No names or numbers.</span>
+            <span>Public. Stick to what happened. No names, numbers, places or times.</span>
             <span>{summaryLen} / 500</span>
           </span>
           {fieldError('summary')}

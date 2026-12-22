@@ -24,7 +24,7 @@ function service() {
 
 const { api, base, headers } = service()
 
-// One plate per test: a plate allows one dispute per 30 days, so tests never share one.
+// One plate per test: a plate allows one open dispute at a time, so tests never share one.
 const P = {
   card: 'DSP1001',
   bottom: 'DSP1002',
@@ -285,8 +285,8 @@ test('a second dispute on the same plate is refused', async ({ page }) => {
   await expect(page.getByText(b.summary)).toBeVisible()
 })
 
-test('a plate whose last dispute was settled within 30 days is refused before any proof is stored', async ({ page }) => {
-  const [a, b] = seeded[P.recent]
+test('a report disputed within 30 days is refused before any proof is stored', async ({ page }) => {
+  const [a] = seeded[P.recent]
   // A dispute on report A, already resolved (kept) and the report public again.
   const first = newEmail('recent-first')
   const hash = sha256('654321')
@@ -299,16 +299,16 @@ test('a plate whose last dispute was settled within 30 days is refused before an
   await rest(`/review_requests?report_id=eq.${a.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'kept' }) })
   await rest(`/reports?id=eq.${a.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'verified', contested_at: null }) })
 
-  await page.goto(`/review?plate=${P.recent}&report=${b.id}`)
+  await page.goto(`/review?plate=${P.recent}&report=${a.id}`)
   await confirmEmail(page, newEmail('recent'))
   await page.getByRole('radio', { name: 'Vehicle was recently transferred / new owner or driver' }).check()
   const before = await proofObjects()
   await page.getByLabel('Proof photo (optional)').setInputFiles('e2e/fixtures/receipt.png')
   await sendDispute(page).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'A dispute for this plate was filed in the last 30 days.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'This report was already disputed in the last 30 days.' })).toBeVisible()
   expect((await proofObjects()).sort()).toEqual(before.sort())
   await page.goto(`/plate/${P.recent}`)
-  await expect(page.getByText(b.summary)).toBeVisible()
+  await expect(page.getByText(a.summary)).toBeVisible()
 })
 
 test('proof: 6 MB is refused before upload; a small PNG is stored privately for the dispute', async ({ page }) => {
