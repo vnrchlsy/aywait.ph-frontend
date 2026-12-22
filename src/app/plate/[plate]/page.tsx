@@ -49,7 +49,13 @@ async function PlateResult({ params }: { params: PageProps<'/plate/[plate]'>['pa
       <h1 className="flex justify-center">
         <Plate value={summary?.plate_display ?? plate} size="lg" />
       </h1>
-      <VerdictBanner count={count} lastIncidentDate={summary?.last_incident_date ?? null} categoryCounts={counts} />
+      <VerdictBanner
+        count={count}
+        sources={summary?.source_count ?? count}
+        underReview={summary?.under_review_count ?? 0}
+        lastIncidentDate={summary?.last_incident_date ?? null}
+        categoryCounts={counts}
+      />
       {reports.length > 0 && (
         <section className="space-y-3">
           <TripLogNotice />

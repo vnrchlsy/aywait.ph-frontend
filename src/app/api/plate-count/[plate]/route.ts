@@ -1,7 +1,9 @@
+import { connection } from 'next/server'
 import { normalizePlate } from '@/lib/plate'
 import { getPlateSummary } from '@/lib/queries'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ plate: string }> }) {
+  await connection()
   const { plate: raw } = await params
   let decoded: string
   try {
@@ -13,5 +15,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pla
   const plate = normalizePlate(decoded)
   if (!plate) return Response.json({ error: 'Invalid plate' }, { status: 400 })
   const summary = await getPlateSummary(plate)
-  return Response.json({ reportCount: summary?.report_count ?? 0 })
+  return Response.json({ reportCount: summary?.report_count ?? 0, underReview: summary?.under_review_count ?? 0 })
 }

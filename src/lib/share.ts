@@ -6,6 +6,7 @@ export type ShareMessageOptions = {
   platform?: Platform
   destination?: string
   reportCount: number
+  underReview?: number
   at: Date
   siteUrl: string
 }
@@ -34,6 +35,7 @@ export function buildShareMessage(o: ShareMessageOptions): string {
   const line1 = `${subject}, plate ${o.plateDisplay}, ${time}.${destinationPart}`
   const reportWord = o.reportCount === 1 ? 'report' : 'reports'
   const siteUrl = o.siteUrl.replace(/\/+$/, '')
-  const line2 = `AyWait: ${o.reportCount} ${reportWord}. ${siteUrl}/plate/${o.plate}`
+  const review = o.underReview ? `, ${o.underReview} under review` : ''
+  const line2 = `AyWait: ${o.reportCount} ${reportWord}${review}. ${siteUrl}/plate/${o.plate}`
   return `${line1}\n${line2}`
 }

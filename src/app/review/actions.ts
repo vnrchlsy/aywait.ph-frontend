@@ -3,7 +3,6 @@
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
-import { createServerSupabase } from '@/lib/supabase/server'
 import {
   cleanupProofOnError,
   DISPUTE_GENERIC_ERROR,
@@ -128,8 +127,10 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
   const proof = await readProof(formData.get('proof'))
   if (proof && 'error' in proof) return { ok: false, error: proof.error, field: 'proof' }
 
+  const admin = createAdminSupabase()
+
   // The report must be public on this plate (the database re-checks it is still verified).
-  const { data: report, error: reportError } = await (await createServerSupabase())
+  const { data: report, error: reportError } = await admin
     .from('public_reports')
     .select('id')
     .eq('id', input.reportId)
@@ -141,10 +142,8 @@ export async function submitDispute(formData: FormData): Promise<DisputeResult> 
   }
   if (!report) return { ok: false, error: REPORT_NOT_FOUND, field: 'report' }
 
-  const admin = createAdminSupabase()
-
-  // Nothing is stored for a caller without a confirmed code, or for a plate that is already blocked.
-  const blocked = await precheckDispute(admin, input.email, input.plate)
+  // Nothing is stored for a caller without a confirmed code, or for a plate or report that is already blocked.
+  const blocked = await precheckDispute(admin, input.email, input.plate, input.reportId)
   if (blocked) {
     if (blocked === 'db_error') console.error('dispute precheck failed')
     return { ok: false, error: disputeErrorMessage(blocked), ...(blocked === 'code_not_verified' ? { field: 'code' } : {}) }

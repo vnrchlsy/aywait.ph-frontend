@@ -32,7 +32,7 @@ describe('newCode', () => {
 describe('disputeErrorMessage', () => {
   it.each([
     ['dispute_active', 'This plate already has a dispute in review.'],
-    ['dispute_recent', 'A dispute for this plate was filed in the last 30 days.'],
+    ['dispute_recent', 'This report was already disputed in the last 30 days. If you have new information, email hello@aywait.ph.'],
     ['code_not_verified', 'Confirm the code we emailed you first.'],
     ['report_not_disputable', REPORT_NOT_FOUND],
     ['rate_limited', "You've sent 3 disputes today. Try again tomorrow."],
@@ -136,7 +136,7 @@ describe('precheckDispute', () => {
 
   it('refuses without a code confirmed in the last 30 minutes, before looking at the plate', async () => {
     const f = fakeDb({ dispute_codes: { data: [], error: null } })
-    expect(await precheckDispute(f.db, '  Driver@Example.COM ', 'ABC1234', now)).toBe('code_not_verified')
+    expect(await precheckDispute(f.db, '  Driver@Example.COM ', 'ABC1234', 'r1', now)).toBe('code_not_verified')
     expect(f.calls.dispute_codes).toEqual(
       expect.arrayContaining([
         ['eq', 'email', 'driver@example.com'],
@@ -149,7 +149,7 @@ describe('precheckDispute', () => {
 
   it('refuses when the plate has an open dispute', async () => {
     const f = fakeDb({ dispute_codes: ok, review_requests: { data: [{ status: 'kept' }, { status: 'open' }], error: null } })
-    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', now)).toBe('dispute_active')
+    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', 'r1', now)).toBe('dispute_active')
     expect(f.calls.review_requests).toEqual(
       expect.arrayContaining([
         ['eq', 'plate', 'ABC1234'],
@@ -159,21 +159,26 @@ describe('precheckDispute', () => {
     )
   })
 
-  it('refuses when the plate had a dispute in the last 30 days', async () => {
-    const f = fakeDb({ dispute_codes: ok, review_requests: { data: [{ status: 'removed' }], error: null } })
-    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', now)).toBe('dispute_recent')
+  it('refuses when this report was disputed in the last 30 days', async () => {
+    const f = fakeDb({ dispute_codes: ok, review_requests: { data: [{ status: 'removed', report_id: 'r1' }], error: null } })
+    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', 'r1', now)).toBe('dispute_recent')
+  })
+
+  it('a settled dispute on another report of the plate does not block this one', async () => {
+    const f = fakeDb({ dispute_codes: ok, review_requests: { data: [{ status: 'kept', report_id: 'r2' }], error: null } })
+    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', 'r1', now)).toBeNull()
   })
 
   it('passes when the code is confirmed and the plate is free', async () => {
     const f = fakeDb({ dispute_codes: ok, review_requests: { data: [], error: null } })
-    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', now)).toBeNull()
+    expect(await precheckDispute(f.db, 'd@x.co', 'ABC1234', 'r1', now)).toBeNull()
   })
 
   it('reports a database error as db_error (mapped to the generic message)', async () => {
     const err = { message: 'boom', code: 'XX000' }
-    expect(await precheckDispute(fakeDb({ dispute_codes: { data: null, error: err } }).db, 'd@x.co', 'ABC1234', now)).toBe('db_error')
+    expect(await precheckDispute(fakeDb({ dispute_codes: { data: null, error: err } }).db, 'd@x.co', 'ABC1234', 'r1', now)).toBe('db_error')
     expect(
-      await precheckDispute(fakeDb({ dispute_codes: ok, review_requests: { data: null, error: err } }).db, 'd@x.co', 'ABC1234', now),
+      await precheckDispute(fakeDb({ dispute_codes: ok, review_requests: { data: null, error: err } }).db, 'd@x.co', 'ABC1234', 'r1', now),
     ).toBe('db_error')
     expect(disputeErrorMessage('db_error')).toBe("Couldn't send your dispute. Try again.")
   })

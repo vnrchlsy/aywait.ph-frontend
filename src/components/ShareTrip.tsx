@@ -38,10 +38,11 @@ function ShareTripForm() {
     setBusy(true)
     try {
       let reportCount: number
+      let underReview: number
       try {
         const res = await fetch(`/api/plate-count/${plate}`)
         if (!res.ok) throw new Error('count failed')
-        reportCount = (await res.json()).reportCount
+        ;({ reportCount, underReview } = (await res.json()) as { reportCount: number; underReview: number })
       } catch {
         setError("Couldn't check reports. Try again.")
         return
@@ -52,6 +53,7 @@ function ShareTripForm() {
         platform: platform || undefined,
         destination: destination.trim() || undefined,
         reportCount,
+        underReview,
         at: new Date(),
         siteUrl: publicEnv().siteUrl,
       })

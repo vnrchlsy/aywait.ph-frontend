@@ -44,10 +44,11 @@ export default function AboutPage() {
           driver is safe, so trust your gut.
         </li>
         <li>
-          <strong>Reported</strong>: 1 or 2 reports passed moderation.
+          <strong>Reported</strong>: reports from 1 or 2 different reporters passed moderation.
         </li>
         <li>
-          <strong>Flagged</strong>: 3 or more reports passed moderation.
+          <strong>Flagged</strong>: reports from 3 or more different reporters passed moderation.
+          Several reports from one passenger count once.
         </li>
       </ul>
       <p>
@@ -66,7 +67,8 @@ export default function AboutPage() {
       <ul className="list-disc space-y-1 pl-5">
         <li>
           The disputed report is hidden from the plate page as soon as the dispute is submitted,
-          while we review it. Only that report is hidden.
+          while we review it. Only that report is hidden, and the page says a report is under
+          review.
         </li>
         <li>A moderator decides, usually within 48 hours, and we email you the outcome.</li>
         <li>
@@ -74,7 +76,8 @@ export default function AboutPage() {
           up.
         </li>
         <li>
-          A plate can have one dispute in review at a time, and one dispute every 30 days.
+          A plate can have one dispute in review at a time, and the same report can be disputed
+          once every 30 days.
         </li>
       </ul>
     </div>

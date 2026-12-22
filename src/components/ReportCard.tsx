@@ -1,14 +1,8 @@
 import Link from 'next/link'
 import { Card, SourceLabel, Tag } from '@/components/ui'
 import { CATEGORY_LABELS, PLATFORM_LABELS } from '@/lib/labels'
-import { formatDate } from '@/lib/formatDate'
+import { formatReportDate } from '@/lib/formatDate'
 import type { PublicReport } from '@/lib/queries'
-
-function formatTime(time: string): string {
-  const [h, m] = time.split(':').map(Number)
-  const suffix = h >= 12 ? 'PM' : 'AM'
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${suffix}`
-}
 
 export default function ReportCard({ report }: { report: PublicReport }) {
   const showLink = report.source_url?.startsWith('https://')
@@ -20,9 +14,7 @@ export default function ReportCard({ report }: { report: PublicReport }) {
           <span className="text-muted">{PLATFORM_LABELS[report.platform]}</span>
         </div>
         <p className="text-sm text-muted">
-          {formatDate(report.incident_date)}
-          {report.incident_time && ` · ${formatTime(report.incident_time)}`}
-          {report.area && ` · ${report.area}`}
+          {formatReportDate(report.incident_date, report.categories)}
         </p>
         <ul className="flex flex-wrap gap-1.5">
           {report.categories.map((c) => (

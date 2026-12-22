@@ -21,7 +21,7 @@ Set up the Supabase project first (see "Deploying" in `../aywait.ph-backend/READ
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` | Supabase → Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the project's anon (public) key | |
-| `SUPABASE_SERVICE_ROLE_KEY` | the project's service role key | Server only. Used for disputes (email codes, submit, proof photo upload/cleanup) and evidence checks/cleanup. Never expose it. |
+| `SUPABASE_SERVICE_ROLE_KEY` | the project's service role key | Server only. Used to read public reports (the public key can't), and for disputes (email codes, submit, proof photo upload/cleanup) and evidence checks/cleanup. Never expose it. |
 | `NEXT_PUBLIC_SITE_URL` | `https://aywait.ph` | Used for sign-in redirects and share links |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | your Cloudflare Turnstile site key | |
 | `TURNSTILE_SECRET_KEY` | your Cloudflare Turnstile secret key | Server only |
@@ -32,6 +32,7 @@ Set up the Supabase project first (see "Deploying" in `../aywait.ph-backend/READ
 | `ADMIN_SITE_URL` | `https://admin.aywait.ph` | Needed for a usable link in the Telegram alert. If unset, the alert is sent without a link. |
 
 - `NEXT_PUBLIC_DEV_LOGIN` must be **unset** in production (it shows the email/password dev sign-in, which is for the local stack only).
+- **Rate limit plate lookups.** In the Vercel project's Firewall, add a rate-limit rule per IP address for paths starting with `/plate/` and `/api/plate-count/` (30 requests a minute is a reasonable start). The database already refuses bulk reads with the public key; this stops someone from looking up plates one by one with a script.
 - Turnstile: create a widget in the Cloudflare dashboard for your domain and use its real keys. The `1x000…` keys in `.env.example` are Cloudflare test keys that always pass; never deploy them.
 - A missing required variable fails with an error naming it. The public `NEXT_PUBLIC_*` values must be present at build time; server-only values are checked when first used.
 - Node: the `dev`/`build`/`start` scripts set `NODE_OPTIONS=--experimental-websocket` because supabase-js needs a global `WebSocket`, which Node 20 only provides behind that flag. On Node 22+ the flag is harmless. Confirm the build and a page load work on the first Vercel preview.

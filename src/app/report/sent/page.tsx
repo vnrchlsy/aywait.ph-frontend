@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { connection } from 'next/server'
+import SafetyHelp from '@/components/SafetyHelp'
 import TellAFriend from '@/components/TellAFriend'
 import { Button, Plate } from '@/components/ui'
 import { normalizePlate } from '@/lib/plate'
@@ -9,7 +10,7 @@ export const metadata = { title: 'Report sent · AyWait PH' }
 const STEPS = [
   { title: 'Sent', note: 'Just now', done: true },
   { title: 'Checked by a moderator', note: 'We confirm it against your booking screenshot.', done: false },
-  { title: 'Shown on the plate’s page', note: 'As "Passenger". Your name and email are never shown.', done: false },
+  { title: 'Shown on the plate’s page', note: 'As "Passenger". Your name, email, ride time and area are never shown.', done: false },
 ]
 
 export default function ReportSentPage({ searchParams }: PageProps<'/report/sent'>) {
@@ -42,6 +43,8 @@ export default function ReportSentPage({ searchParams }: PageProps<'/report/sent
           </li>
         ))}
       </ol>
+
+      <SafetyHelp />
 
       <div className="space-y-3">
         <Button variant="primary" href="/" className="w-full">

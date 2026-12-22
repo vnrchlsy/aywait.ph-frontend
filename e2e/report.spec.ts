@@ -76,6 +76,8 @@ test('passenger submits a report that stays pending', async ({ page }) => {
   await expect(page).toHaveURL(/\/report\/sent\?plate=QWE987/)
   await expect(page.getByRole('heading', { name: 'Salamat! Your report is in.' })).toBeVisible()
 
+  await expect(page.getByRole('region', { name: 'Need help now?' }).getByRole('link', { name: '911' })).toHaveAttribute('href', 'tel:911')
+
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Salamat! Your report is in.' })).toBeVisible()
   expect(await queryReports('QWE987')).toHaveLength(1)
@@ -89,6 +91,18 @@ test('passenger submits a report that stays pending', async ({ page }) => {
   expect(r.status).toBe('pending')
   expect(r.platform).toBe('green_gsm')
   expect(r.evidence_path).toMatch(new RegExp(`^${r.submitted_by}/[0-9a-f-]+\\.png$`))
+})
+
+test('picking Harassment shows where to get help; time and area are marked private', async ({ page }) => {
+  await signInPassenger(page)
+  await expect(page.getByText('Only moderators see the time and area.')).toBeVisible()
+  await fillRide(page)
+  const help = page.getByRole('region', { name: "We're sorry this happened. It's not your fault." })
+  await expect(help).toHaveCount(0)
+  await page.getByLabel('Harassment').check({ force: true })
+  await expect(help).toContainText('Women and Children Protection Desk')
+  await page.getByLabel('Harassment').uncheck({ force: true })
+  await expect(help).toHaveCount(0)
 })
 
 test('non-image evidence is rejected inline', async ({ page }) => {
