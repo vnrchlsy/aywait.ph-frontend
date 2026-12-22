@@ -17,8 +17,8 @@ export default function AboutPage() {
       <p>Every report has one of two labels:</p>
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          <strong>Verified booking</strong>: a passenger submitted a screenshot of their booking,
-          and the moderator checked it.
+          <strong>Booking checked</strong>: a passenger submitted a screenshot of their booking,
+          and the moderator checked it. That is proof of the ride, not of what happened.
         </li>
         <li>
           <strong>From a public post</strong>: the moderator added it from a public Facebook,
@@ -44,11 +44,11 @@ export default function AboutPage() {
           driver is safe, so trust your gut.
         </li>
         <li>
-          <strong>Reported</strong>: reports from 1 or 2 different reporters passed moderation.
+          <strong>3 reports</strong> (or any number): how many reports passed moderation. If several came
+          from the same passenger, the page says so.
         </li>
         <li>
-          <strong>Flagged</strong>: reports from 3 or more different reporters passed moderation.
-          Several reports from one passenger count once.
+          <strong>Under review</strong>: the only reports are hidden while we review a dispute.
         </li>
       </ul>
       <p>

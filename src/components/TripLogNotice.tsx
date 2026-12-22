@@ -6,8 +6,9 @@ export default function TripLogNotice() {
         Community Trip Log Notice
       </h2>
       <p className="mt-1">
-        Entries below reflect unverified commuter feedback tied to a vehicle plate number, not adjudicated legal or
-        administrative findings. Vehicle ownership or assigned drivers may change over time. Always exercise personal
+        Entries below are commuters&apos; own accounts tied to a vehicle plate number, not adjudicated legal or
+        administrative findings. &ldquo;Booking checked&rdquo; means a moderator saw proof of the ride, not proof of
+        what happened. Vehicle ownership or assigned drivers may change over time. Always exercise personal
         judgment and report urgent safety concerns directly to Grab, Angkas, Move It, JoyRide, Green GSM, the
         LTFRB, or the PNP. Reports older than 18 months are not shown.
       </p>

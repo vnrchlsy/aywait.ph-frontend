@@ -34,7 +34,7 @@ export const reportInputSchema = z.object({
   platform: z.enum(platforms, { error: 'Choose the app you booked with' }),
   plate: z
     .string()
-    .max(12, { error: 'Enter a valid plate number' })
+    .max(20, { error: 'Enter a valid plate number' })
     .refine((v) => normalizePlate(v) !== null, { error: 'Enter a valid plate number' }),
   incidentDate: z
     .string()
@@ -53,7 +53,6 @@ export const reportInputSchema = z.object({
   summary: z
     .string()
     .trim()
-    .min(1, { error: 'Describe what happened' })
     .max(500, { error: 'Summary must be 500 characters or fewer' }),
   attested: z.literal(true, { error: 'Tick the attestation before you send your report' }),
 })
@@ -104,7 +103,7 @@ export const disputeSubmitSchema = z.object({
   email,
   plate: z
     .string()
-    .max(12, { error: 'Enter a valid plate number' })
+    .max(20, { error: 'Enter a valid plate number' })
     .transform((v, ctx) => {
       const plate = normalizePlate(v)
       if (!plate) {

@@ -10,7 +10,6 @@
   --c-shadow: #111111;
   --c-soft: #e6e2d6;
   --c-sign: #ffd23f;
-  --c-alert: #d93a26;
   --c-warn: #ff8a1f;
   --c-none: #d9d5c9;
   --c-plate: #ffffff;
@@ -39,7 +38,6 @@
   --color-muted: var(--c-muted);
   --color-soft: var(--c-soft);
   --color-sign: var(--c-sign);
-  --color-alert: var(--c-alert);
   --color-warn: var(--c-warn);
   --color-none: var(--c-none);
   --color-plate: var(--c-plate);

@@ -24,6 +24,20 @@ async function queryReports(plate: string) {
   }[]
 }
 
+async function downloadEvidence(p: string): Promise<Buffer> {
+  const out = execSync('pnpm --dir ../aywait.ph-backend exec supabase status -o env', {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+  const get = (k: string) => out.match(new RegExp(`^${k}="?([^"\\n]*)"?$`, 'm'))?.[1] ?? ''
+  const key = get('SERVICE_ROLE_KEY')
+  const res = await fetch(`${get('API_URL')}/storage/v1/object/authenticated/evidence/${p}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  })
+  expect(res.ok).toBe(true)
+  return Buffer.from(await res.arrayBuffer())
+}
+
 async function signInPassenger(page: Page, url = '/report') {
   await page.goto(url)
   await page.getByLabel('Email').fill('passenger@aywait.test')
@@ -103,6 +117,50 @@ test('picking Harassment shows where to get help; time and area are marked priva
   await expect(help).toContainText('Women and Children Protection Desk')
   await page.getByLabel('Harassment').uncheck({ force: true })
   await expect(help).toHaveCount(0)
+})
+
+test('a report can skip the summary, and the screenshot loses its hidden data before upload', async ({ page }) => {
+  await signInPassenger(page)
+  await page.getByLabel('Plate number').fill('1301-00000123456')
+  await page.getByLabel('Grab').check({ force: true })
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByLabel('Reckless driving').check({ force: true })
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Step 3 of 3').first()).toBeVisible()
+
+  // A real JPEG carrying an EXIF block with a marker where a phone would put its location.
+  const jpeg = Buffer.from(
+    await page.evaluate(() => {
+      const c = document.createElement('canvas')
+      c.width = c.height = 32
+      c.getContext('2d')!.fillRect(0, 0, 32, 32)
+      return c.toDataURL('image/jpeg').split(',')[1]
+    }),
+    'base64',
+  )
+  const body = Buffer.from('Exif\0\0GPS-SECRET-14.5995')
+  const exif = Buffer.concat([Buffer.from([0xff, 0xe1, 0, body.length + 2]), body])
+  const withExif = Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)])
+  await page.getByLabel('Booking screenshot').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: withExif })
+  await page.getByLabel(/^Passenger Attestation/).check()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  await expect(page).toHaveURL(/\/report\/sent\?plate=130100000123456/)
+
+  const [r] = await queryReports('130100000123456')
+  const stored = await downloadEvidence(r.evidence_path)
+  expect(stored.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]))
+  expect(stored.includes('GPS-SECRET')).toBe(false)
+  expect(stored.includes('Exif')).toBe(false)
+})
+
+test('a file that is not really an image is refused before upload', async ({ page }) => {
+  await signInPassenger(page)
+  await fillRide(page)
+  await fillWhatHappened(page)
+  await page.getByLabel('Booking screenshot').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('nope') })
+  await page.getByLabel(/^Passenger Attestation/).check()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  await expect(page.getByText("Couldn't read that image.")).toBeVisible()
 })
 
 test('non-image evidence is rejected inline', async ({ page }) => {

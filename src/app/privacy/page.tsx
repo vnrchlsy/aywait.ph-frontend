@@ -30,7 +30,10 @@ export default function PrivacyPage() {
           name or photo.
         </li>
         <li>What you write in a report: plate, app, date, time, area, categories and summary.</li>
-        <li>The booking screenshot you upload with a report.</li>
+        <li>
+          The booking screenshot you upload with a report. Your browser removes hidden photo data, such
+          as location, before it is sent.
+        </li>
         <li>
           When you file a dispute: the plate and report you dispute, your reason, your email
           address, and, if you add them, supporting details and a proof photo. A dispute needs an email. We use it to send you a
@@ -81,6 +84,10 @@ export default function PrivacyPage() {
         <li>
           Removed and expired reports are kept in the moderators&apos; records so we can handle
           disputes and legal requests.
+        </li>
+        <li>
+          Booking screenshots are deleted within 30 days after we publish, reject or remove the
+          report. If it is disputed, we keep the screenshot until 30 days after that decision.
         </li>
         <li>Proof photos from disputes are deleted within 30 days of a decision.</li>
         <li>

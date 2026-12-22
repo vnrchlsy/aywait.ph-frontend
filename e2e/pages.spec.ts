@@ -32,10 +32,10 @@ test('privacy explains disputes, hiding and proof deletion', async ({ page }) =>
   await expect(main).toContainText('needs an email')
 })
 
-test('terms name the three verdict tiers', async ({ page }) => {
+test('terms name the plate labels', async ({ page }) => {
   await page.goto('/terms')
   const main = page.locator('main')
-  for (const tier of ['No reports yet', 'Reported', 'Flagged']) {
+  for (const tier of ['No reports yet', '3 reports', 'Under review']) {
     await expect(main.getByText(tier, { exact: true })).toBeVisible()
   }
 })

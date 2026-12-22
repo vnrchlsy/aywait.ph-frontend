@@ -78,9 +78,9 @@ test.describe('verdict banner', () => {
 
   test.afterAll(clean)
 
-  test('five reports from one passenger are not Flagged', async ({ page }) => {
+  test('five reports from one passenger say so', async ({ page }) => {
     await page.goto('/plate/VRD4444')
-    await expect(page.getByRole('heading', { level: 2, name: 'Reported' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: '5 reports' })).toBeVisible()
     await expect(page.getByText('All from the same passenger.')).toBeVisible()
   })
 
@@ -103,15 +103,16 @@ test.describe('verdict banner', () => {
     }
   })
 
-  test('3 verified reports from different sources are Flagged', async ({ page }) => {
+  test('3 reports show the count, not a judgement', async ({ page }) => {
     await page.goto('/plate/VRD3333')
-    await expect(page.getByRole('heading', { level: 2, name: '⚠ Flagged' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: '3 reports' })).toBeVisible()
+    await expect(page.locator('main')).not.toContainText(/flagged/i)
     await expect(page.getByText('3 passenger reports')).toBeVisible()
   })
 
-  test('only the verified report counts: Reported, one card', async ({ page }) => {
+  test('only the verified report counts, one card', async ({ page }) => {
     await page.goto('/plate/VRD1111')
-    await expect(page.getByRole('heading', { level: 2, name: 'Reported' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: '1 report', exact: true })).toBeVisible()
     await expect(page.getByText('1 passenger report about this plate')).toBeVisible()
     await expect(page.getByRole('article')).toHaveCount(1)
   })
@@ -124,9 +125,9 @@ test.describe('verdict banner', () => {
   test('the trip log notice sits between the verdict and the reports, and only when there are reports', async ({ page }) => {
     await page.goto('/plate/VRD3333')
     const notice = page.getByRole('region', { name: 'Community Trip Log Notice' })
-    await expect(notice).toContainText('Entries below reflect unverified commuter feedback')
+    await expect(notice).toContainText('not proof of what happened')
     const n = (await notice.boundingBox())!
-    expect(n.y).toBeGreaterThan((await page.getByRole('heading', { name: 'Flagged' }).boundingBox())!.y)
+    expect(n.y).toBeGreaterThan((await page.getByRole('heading', { name: '3 reports' }).boundingBox())!.y)
     expect(n.y + n.height).toBeLessThanOrEqual((await page.getByRole('article').first().boundingBox())!.y)
     await page.goto('/plate/VRD0000')
     await expect(page.getByText('No reports yet')).toBeVisible()
