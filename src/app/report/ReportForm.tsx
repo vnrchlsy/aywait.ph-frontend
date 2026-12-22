@@ -6,7 +6,7 @@ import SafetyHelp from '@/components/SafetyHelp'
 import { Button, Card, PlateInput, StepProgress, Tag } from '@/components/ui'
 import { CATEGORY_LABELS, PLATFORM_LABELS, type Platform, type ReportCategory } from '@/lib/labels'
 import { formatDate } from '@/lib/formatDate'
-import { newEvidencePath, validateEvidence } from '@/lib/evidence'
+import { EVIDENCE_READ_ERROR, newEvidencePath, stripImageMetadata, validateEvidence } from '@/lib/evidence'
 import { normalizePlate } from '@/lib/plate'
 import { REPORT_STEPS, stepForField, validateReportStep, type StepIndex } from '@/lib/reportSteps'
 import { oldestReportableDate, parseReportForm } from '@/lib/schemas'
@@ -144,10 +144,17 @@ export default function ReportForm({
     let sent = false
     try {
       // Upload straight to Storage so the Server Action body stays small.
-      const path = newEvidencePath(userId, file.type)
+      let image: Blob
+      try {
+        image = await stripImageMetadata(file)
+      } catch {
+        setError({ message: EVIDENCE_READ_ERROR, field: 'evidence' })
+        return
+      }
+      const path = newEvidencePath(userId, image.type)
       const { error: uploadError } = await createBrowserSupabase()
         .storage.from('evidence')
-        .upload(path, file, { contentType: file.type, upsert: false })
+        .upload(path, image, { contentType: image.type, upsert: false })
       if (uploadError) {
         setError({ message: UPLOAD_ERROR, field: 'evidence' })
         return
@@ -227,7 +234,7 @@ export default function ReportForm({
           Plate number
           <PlateInput
             name="plate"
-            maxLength={12}
+            maxLength={20}
             defaultValue={defaultPlate}
             className="mt-1 text-[clamp(1.25rem,7vw,2rem)]"
           />
@@ -306,7 +313,7 @@ export default function ReportForm({
         {categories.includes('harassment') && <SafetyHelp harassment />}
 
         <label className={labelCls}>
-          Summary
+          Summary (optional)
           <textarea
             name="summary"
             rows={5}
@@ -315,7 +322,7 @@ export default function ReportForm({
             className={field}
           />
           <span className="mt-1 flex justify-between gap-2 text-xs font-normal text-muted">
-            <span>Public. Stick to what happened. No names, numbers, places or times.</span>
+            <span>You can skip this. It&apos;s public, so stick to what happened. No names, numbers, places or times.</span>
             <span>{summaryLen} / 500</span>
           </span>
           {fieldError('summary')}
@@ -340,7 +347,7 @@ export default function ReportForm({
             className="mt-2 block w-full min-w-0 text-sm text-ink"
           />
           <span className="mt-2 block text-xs text-muted">PNG, JPG, WEBP or HEIC · up to 5 MB</span>
-          <span className="block text-xs text-muted">Only the moderator sees it. It&apos;s never shown publicly.</span>
+          <span className="block text-xs text-muted">Only the moderator sees it. It&apos;s never shown publicly, and we delete it within 30 days after we decide on your report.</span>
         </label>
         {fieldError('evidence')}
 
@@ -353,7 +360,7 @@ export default function ReportForm({
               {recap.date && ` · ${formatDate(recap.date)}`}
             </p>
             <p className="mt-1 text-sm text-ink">{recap.categories.join(', ')}</p>
-            <p className="mt-1 break-words text-sm text-muted">{recap.summary}</p>
+            {recap.summary && <p className="mt-1 break-words text-sm text-muted">{recap.summary}</p>}
           </Card>
         )}
 
@@ -362,8 +369,8 @@ export default function ReportForm({
             <input type="checkbox" name="attested" className="mt-1 size-5 shrink-0 accent-ink" />
             <span>
               <strong>Passenger Attestation:</strong> I confirm that this submission is based on my genuine, personal
-              trip experience and that the attached booking proof has not been altered or fabricated. I have redacted
-              all personal names, phone numbers, faces, and home addresses, and I understand that knowingly submitting
+              trip experience and that the attached booking proof is real. The only changes I made to it were to cover
+              personal names, phone numbers, faces, and home addresses. I understand that knowingly submitting
               false or malicious reports is prohibited and may subject me to legal liability. I agree to the{' '}
               <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms of use</a>.
             </span>

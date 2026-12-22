@@ -11,7 +11,7 @@ describe('verdictFor', () => {
   it('1 is reported, singular', () => {
     expect(verdictFor(1)).toMatchObject({
       tier: 'reported',
-      title: 'Reported',
+      title: '1 report',
       sentence: '1 passenger report about this plate passed moderation.',
     })
   })
@@ -20,19 +20,19 @@ describe('verdictFor', () => {
     expect(v.tier).toBe('reported')
     expect(v.sentence).toBe('2 passenger reports about this plate passed moderation.')
   })
-  it.each([3, 10])('%i is flagged', (n) => {
+  it.each([3, 10])('%i states the count, never a judgement', (n) => {
     const v = verdictFor(n)
-    expect(v.tier).toBe('flagged')
-    expect(v.title).toBe('⚠ Flagged')
+    expect(v.tier).toBe('reported')
+    expect(v.title).toBe(`${n} reports`)
     expect(v.sentence).toBe(`${n} passenger reports about this plate passed moderation.`)
   })
-  it('one passenger can never flag a plate alone', () => {
+  it('says so when every report is from one passenger', () => {
     const v = verdictFor(5, 1)
     expect(v.tier).toBe('reported')
     expect(v.sentence).toBe('5 passenger reports about this plate passed moderation. All from the same passenger.')
   })
   it('says how many sources there are when some repeat', () => {
-    expect(verdictFor(4, 3)).toMatchObject({ tier: 'flagged', sentence: expect.stringContaining('From 3 different sources.') })
+    expect(verdictFor(4, 3)).toMatchObject({ title: '4 reports', sentence: expect.stringContaining('From 3 different sources.') })
   })
   it('never says "No reports yet" while the only report is under review', () => {
     const v = verdictFor(0, 0, 1)

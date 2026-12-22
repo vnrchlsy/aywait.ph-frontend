@@ -5,22 +5,25 @@ import { useRouter } from 'next/navigation'
 import { normalizePlate } from '@/lib/plate'
 import { Button, PlateInput } from '@/components/ui'
 
+const PLATE_ERROR = 'Enter a valid plate number, or the 15-digit number on a temporary plate'
+
 export default function PlateSearch({
-  initialError,
+  invalid = false,
   defaultValue = '',
 }: {
-  initialError?: string
+  /** The plate in the link isn't valid. */
+  invalid?: boolean
   defaultValue?: string
 }) {
   const router = useRouter()
   const [value, setValue] = useState(defaultValue)
-  const [error, setError] = useState<string | undefined>(initialError)
+  const [error, setError] = useState<string | undefined>(invalid ? PLATE_ERROR : undefined)
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     const plate = normalizePlate(value)
     if (!plate) {
-      setError('Enter a valid plate number')
+      setError(PLATE_ERROR)
       return
     }
     setError(undefined)

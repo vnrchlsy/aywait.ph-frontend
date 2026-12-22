@@ -23,7 +23,7 @@ export default function ReportCard({ report }: { report: PublicReport }) {
             </li>
           ))}
         </ul>
-        <p className="whitespace-pre-wrap break-words text-ink">{report.summary}</p>
+        {report.summary && <p className="whitespace-pre-wrap break-words text-ink">{report.summary}</p>}
         <div className="flex flex-wrap gap-x-4 text-sm">
           {showLink && (
             <a

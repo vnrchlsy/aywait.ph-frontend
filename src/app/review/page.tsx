@@ -90,7 +90,7 @@ function PlateStep({ defaultValue, invalid }: { defaultValue: string; invalid: b
           Plate number
           <PlateInput
             name="plate"
-            maxLength={12}
+            maxLength={20}
             defaultValue={defaultValue}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? 'plate-error' : undefined}

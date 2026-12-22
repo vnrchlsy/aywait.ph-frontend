@@ -62,12 +62,11 @@ export default function TermsPage() {
 
       <h2 className={H2}>Plate labels</h2>
       <p>
-        A plate page shows one of three labels, based only on how many different
-        reporters&apos; reports about that plate passed moderation: <strong>No reports yet</strong> (none),{' '}
-        <strong>Reported</strong> (1 or 2) and <strong>Flagged</strong> (3 or more). Several reports from one
-        passenger count once. If the only reports are hidden during a dispute, the page
-        says <strong>Under review</strong>. The label is a count, not a finding, and not
-        a statement by AyWait about anyone. No reports does not mean a driver is safe.
+        A plate page shows how many reports about that plate passed moderation, for
+        example <strong>3 reports</strong>, and says so when several came from the same passenger. With
+        none it says <strong>No reports yet</strong>, and if the only reports are hidden during a
+        dispute, <strong>Under review</strong>. The label is a count, not a finding, and not a statement
+        by AyWait about anyone. No reports does not mean a driver is safe.
       </p>
 
       <h2 className={H2}>Old reports</h2>

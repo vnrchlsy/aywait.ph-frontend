@@ -33,7 +33,7 @@ async function PlateResult({ params }: { params: PageProps<'/plate/[plate]'>['pa
   const plate = normalizePlate(decoded)
 
   if (!plate) {
-    return <PlateSearch initialError="Enter a valid plate number" />
+    return <PlateSearch invalid />
   }
   if (plate !== raw) {
     redirect('/plate/' + plate)

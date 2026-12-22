@@ -30,6 +30,9 @@ describe('reportInputSchema', () => {
   it('rejects 0 categories', () => {
     expect(reportInputSchema.safeParse({ ...valid, categories: [] }).success).toBe(false)
   })
+  it('accepts an empty summary', () => {
+    expect(reportInputSchema.safeParse({ ...valid, summary: '' }).success).toBe(true)
+  })
   it('rejects a 501-char summary', () => {
     expect(reportInputSchema.safeParse({ ...valid, summary: 'a'.repeat(501) }).success).toBe(false)
   })
@@ -39,7 +42,7 @@ describe('reportInputSchema', () => {
   it('rejects a missing attestation', () => {
     expect(reportInputSchema.safeParse({ ...valid, attested: false }).success).toBe(false)
   })
-  it('rejects a plate longer than 12 chars', () => {
+  it('rejects a long plate that is not a 15-digit number', () => {
     expect(reportInputSchema.safeParse({ ...valid, plate: 'A'.repeat(13) }).success).toBe(false)
   })
   it('rejects impossible dates', () => {

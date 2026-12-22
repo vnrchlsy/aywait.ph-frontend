@@ -5,14 +5,14 @@ test('plate page has the sticky Report a ride link and a source label', async ({
   const report = page.getByRole('link', { name: 'Report a ride' })
   await expect(report).toBeVisible()
   await expect(report).toHaveAttribute('href', '/report?plate=ABC1234')
-  await expect(page.getByText('Verified booking').first()).toBeVisible()
+  await expect(page.getByText('Booking checked').first()).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/Plate ABC 1234/)
 })
 
 test('plate page does not scroll sideways at 360px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/plate/ABC1234')
-  await expect(page.getByText('Verified booking').first()).toBeVisible()
+  await expect(page.getByText('Booking checked').first()).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 
@@ -40,9 +40,9 @@ test('the sticky bar stays at the viewport bottom and never covers footer links 
   expect(lastReview!.y + lastReview!.height).toBeLessThanOrEqual(bar2!.y)
 })
 
-test('a plate of wide letters stays inside its border at 360px', async ({ page }) => {
+for (const wide of ['WWWWWWWW', '130100000123456']) test(`plate ${wide} stays inside its border at 360px`, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
-  await page.goto('/plate/WWWWWWWW')
+  await page.goto(`/plate/${wide}`)
   const plate = page.getByRole('heading', { level: 1 }).getByRole('img')
   await expect(plate).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)

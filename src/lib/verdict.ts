@@ -1,10 +1,11 @@
-export type VerdictTier = 'none' | 'reported' | 'flagged'
+export type VerdictTier = 'none' | 'reported'
 
 const plural = (n: number) => (n === 1 ? 'report' : 'reports')
 
 /**
- * `sources` is the number of different reporters (a passenger once, each public post once); only it can
- * reach Flagged, so one person can't flag a plate. `underReview` is reports hidden by an open dispute.
+ * The banner states a count and nothing more: AyWait doesn't judge a plate. `sources` is the number of
+ * different reporters (a passenger once, each public post once), said out loud when some repeat.
+ * `underReview` is reports hidden by an open dispute.
  */
 export function verdictFor(
   count: number,
@@ -33,7 +34,5 @@ export function verdictFor(
   if (underReview > 0) {
     parts.push(`${underReview} more ${underReview === 1 ? 'is' : 'are'} hidden while we review a dispute.`)
   }
-  const sentence = parts.join(' ')
-  if (sources < 3) return { tier: 'reported', title: 'Reported', sentence }
-  return { tier: 'flagged', title: '⚠ Flagged', sentence }
+  return { tier: 'reported', title: `${count} ${plural(count)}`, sentence: parts.join(' ') }
 }
