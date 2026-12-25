@@ -4,7 +4,7 @@ test('searching a plate shows its public reports', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Plate number').fill('abc-1234')
   await page.getByRole('button', { name: 'Check' }).click()
-  await expect(page.getByRole('banner').getByText('AYWAIT.PH', { exact: true })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'AyWait PH' })).toBeVisible()
   await expect(page).toHaveURL(/\/plate\/ABC1234$/)
   await expect(page.getByText('3 passenger reports about this plate')).toBeVisible()
   await expect(page.getByText('Booking checked').first()).toBeVisible()

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 import HeaderNav from './HeaderNav'
+import Logo from './Logo'
 
 async function SignOut() {
   await connection()
@@ -24,7 +25,7 @@ export default function Header() {
       <div className="bg-[#111111] text-[#f2efe6]">
         <div className="mx-auto flex w-full max-w-[480px] items-center justify-between gap-4 px-4 py-1 md:max-w-5xl md:px-6">
           <Link href="/" className="flex min-h-11 items-center">
-            <span className="bg-sign px-2 py-1 font-mono text-base font-bold tracking-tight text-plate-ink">AYWAIT.PH</span>
+            <Logo className="h-8 w-auto" />
           </Link>
           <HeaderNav />
           <div className="flex items-center gap-4">
