@@ -1,10 +1,13 @@
 'use server'
 
+import { after } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { normalizePlate } from '@/lib/plate'
+import { notifyEnv } from '@/lib/env'
 import { isOwnEvidencePath } from '@/lib/evidence'
 import { parseReportForm } from '@/lib/schemas'
+import { notifyTelegram, reportTelegramText } from '@/lib/telegram'
 
 export type SubmitResult = { ok: true } | { ok: false; error: string; field?: string }
 
@@ -54,10 +57,11 @@ export async function submitReport(formData: FormData): Promise<SubmitResult> {
   }
   const input = parsed.data
 
+  const plateDisplay = input.plate.trim().toUpperCase()
   const { error: insertError } = await supabase.from('reports').insert({
     platform: input.platform,
     plate: normalizePlate(input.plate)!,
-    plate_display: input.plate.trim().toUpperCase(),
+    plate_display: plateDisplay,
     incident_date: input.incidentDate,
     incident_time: input.incidentTime ? input.incidentTime : null,
     categories: input.categories,
@@ -78,5 +82,9 @@ export async function submitReport(formData: FormData): Promise<SubmitResult> {
       error: limited ? "You've reached today's limit of 5 reports. Try again tomorrow." : GENERIC_ERROR,
     }
   }
+
+  // After the response: an optional admin alert. notifyTelegram never throws.
+  const { adminSiteUrl } = notifyEnv()
+  after(() => notifyTelegram(reportTelegramText({ plate: plateDisplay, adminSiteUrl })))
   return { ok: true }
 }

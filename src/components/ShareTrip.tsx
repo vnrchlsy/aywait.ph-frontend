@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { publicEnv } from '@/lib/env'
 import { normalizePlate } from '@/lib/plate'
 import { PLATFORM_LABELS, type Platform } from '@/lib/labels'
@@ -9,8 +9,10 @@ import { Button } from '@/components/ui'
 
 const PLATFORMS = Object.keys(PLATFORM_LABELS) as Platform[]
 
-function ShareTripForm() {
-  const [plateInput, setPlateInput] = useState('')
+function ShareTripForm({ fixedPlate }: { fixedPlate?: string }) {
+  // Next keeps the previous page mounted but hidden, so fixed ids could clash between two of these forms.
+  const id = useId()
+  const [plateInput, setPlateInput] = useState(fixedPlate ?? '')
   const [platform, setPlatform] = useState<Platform | ''>('')
   const [destination, setDestination] = useState('')
   const [error, setError] = useState<string>()
@@ -80,27 +82,29 @@ function ShareTripForm() {
       noValidate
       className="space-y-3 border-t-[3px] border-line p-4"
     >
+      {!fixedPlate && (
+        <div>
+          <label htmlFor={`${id}-plate`} className="block text-sm font-medium text-ink">
+            Plate of your ride
+          </label>
+          <input
+            id={`${id}-plate`}
+            value={plateInput}
+            onChange={(e) => setPlateInput(e.target.value)}
+            placeholder="ABC 1234"
+            autoCapitalize="characters"
+            autoComplete="off"
+            aria-invalid={error === 'Enter a valid plate number' ? true : undefined}
+            className={`${field} uppercase tracking-wider`}
+          />
+        </div>
+      )}
       <div>
-        <label htmlFor="share-plate" className="block text-sm font-medium text-ink">
-          Plate of your ride
-        </label>
-        <input
-          id="share-plate"
-          value={plateInput}
-          onChange={(e) => setPlateInput(e.target.value)}
-          placeholder="ABC 1234"
-          autoCapitalize="characters"
-          autoComplete="off"
-          aria-invalid={error === 'Enter a valid plate number' ? true : undefined}
-          className={`${field} uppercase tracking-wider`}
-        />
-      </div>
-      <div>
-        <label htmlFor="share-app" className="block text-sm font-medium text-ink">
+        <label htmlFor={`${id}-app`} className="block text-sm font-medium text-ink">
           App (optional)
         </label>
         <select
-          id="share-app"
+          id={`${id}-app`}
           value={platform}
           onChange={(e) => setPlatform(e.target.value as Platform | '')}
           className={field}
@@ -114,11 +118,11 @@ function ShareTripForm() {
         </select>
       </div>
       <div>
-        <label htmlFor="share-destination" className="block text-sm font-medium text-ink">
+        <label htmlFor={`${id}-destination`} className="block text-sm font-medium text-ink">
           Destination (optional)
         </label>
         <input
-          id="share-destination"
+          id={`${id}-destination`}
           value={destination}
           onChange={(e) => setDestination(e.target.value)}
           maxLength={60}
@@ -143,14 +147,17 @@ function ShareTripForm() {
   )
 }
 
-export default function ShareTrip() {
+/** With `plate`, shares that plate and doesn't ask for one. */
+export default function ShareTrip({ plate }: { plate?: string }) {
   return (
     <details className="group border-[3px] border-line bg-surface shadow-hard">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block font-black uppercase text-ink">Share my trip</span>
           <span className="block text-sm text-muted">
-            Send your plate and destination to someone you trust before you ride.
+            {plate
+              ? 'Send this plate and your destination to someone you trust.'
+              : 'Send your plate and destination to someone you trust before you ride.'}
           </span>
         </span>
         <svg
@@ -166,7 +173,7 @@ export default function ShareTrip() {
           <path d="M5 8l5 5 5-5" />
         </svg>
       </summary>
-      <ShareTripForm />
+      <ShareTripForm fixedPlate={plate} />
     </details>
   )
 }

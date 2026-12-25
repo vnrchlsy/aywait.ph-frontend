@@ -46,8 +46,8 @@ export default function SignIn({ next = '/report' }: { next?: string }) {
         Continue with Google
       </Button>
       <p className="text-sm text-ink">
-        By continuing you confirm you&apos;re 18 or older and agree to the 
-        <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms</a> and 
+        By continuing you confirm you&apos;re 18 or older and agree to the{' '}
+        <a href="/terms" className="font-semibold underline" target="_blank" rel="noopener">Terms</a> and{' '}
         <a href="/privacy" className="font-semibold underline" target="_blank" rel="noopener">Privacy notice</a>.
       </p>
       <p className="text-sm text-muted">

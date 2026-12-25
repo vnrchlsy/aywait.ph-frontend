@@ -18,11 +18,20 @@ export async function notifyTelegram(text: string, fetchImpl: typeof fetch = fet
   }
 }
 
+/** The link line, or nothing without ADMIN_SITE_URL (a relative path is no use in Telegram). */
+function reviewLink(path: string, adminSiteUrl?: string): string[] {
+  const base = adminSiteUrl?.trim().replace(/\/+$/, '')
+  return base ? [`Review: ${base}${path}`] : []
+}
+
+/** Plate and a link to the admin queue only: nothing the passenger wrote or picked, as no one has checked it yet. */
+export function reportTelegramText(r: { plate: string; adminSiteUrl?: string }): string {
+  return [`New report for plate ${r.plate}`, ...reviewLink('/', r.adminSiteUrl)].join('\n')
+}
+
 /**
  * Plate, reason label and a link to the admin Disputes page only: no email, no proof file path.
- * Without ADMIN_SITE_URL the link line is left out (a relative path is no use in Telegram).
  */
 export function disputeTelegramText(d: { plate: string; reasonLabel: string; adminSiteUrl?: string }): string {
-  const base = d.adminSiteUrl?.trim().replace(/\/+$/, '')
-  return [`New dispute for plate ${d.plate}`, `Reason: ${d.reasonLabel}`, ...(base ? [`Review: ${base}/reviews`] : [])].join('\n')
+  return [`New dispute for plate ${d.plate}`, `Reason: ${d.reasonLabel}`, ...reviewLink('/reviews', d.adminSiteUrl)].join('\n')
 }

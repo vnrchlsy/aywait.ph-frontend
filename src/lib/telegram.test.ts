@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-import { disputeTelegramText, notifyTelegram } from './telegram'
+import { disputeTelegramText, notifyTelegram, reportTelegramText } from './telegram'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -77,5 +77,17 @@ describe('disputeTelegramText', () => {
       expect(t).toBe('New dispute for plate ABC 1234\nReason: r')
       expect(t).not.toContain('/reviews')
     }
+  })
+})
+
+describe('reportTelegramText', () => {
+  it('carries only the plate and the admin queue link', () => {
+    expect(reportTelegramText({ plate: 'ABC 1234', adminSiteUrl: 'https://admin.aywait.ph/' })).toBe(
+      'New report for plate ABC 1234\nReview: https://admin.aywait.ph/',
+    )
+  })
+
+  it('omits the link line when ADMIN_SITE_URL is unset', () => {
+    expect(reportTelegramText({ plate: 'ABC 1234' })).toBe('New report for plate ABC 1234')
   })
 })

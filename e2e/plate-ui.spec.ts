@@ -20,6 +20,8 @@ test('empty plate shows the neutral copy and the report link', async ({ page }) 
   await page.goto('/plate/ZZZ999')
   await expect(page.getByText('No reports yet')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Report a ride' })).toBeVisible()
+  // Nothing to dispute, so no dispute button.
+  await expect(page.getByRole('main').getByRole('link', { name: /Dispute/ })).toHaveCount(0)
 })
 
 test('the sticky bar stays at the viewport bottom and never covers footer links or the last card', async ({ page }) => {

@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import PlateSearch from '@/components/PlateSearch'
 import { Button, Plate } from '@/components/ui'
 import ReportCard from '@/components/ReportCard'
+import ShareTrip from '@/components/ShareTrip'
 import TripLogNotice from '@/components/TripLogNotice'
 import VerdictBanner from '@/components/VerdictBanner'
 import { normalizePlate } from '@/lib/plate'
@@ -56,6 +57,7 @@ async function PlateResult({ params }: { params: PageProps<'/plate/[plate]'>['pa
         lastIncidentDate={summary?.last_incident_date ?? null}
         categoryCounts={counts}
       />
+      <ShareTrip key={plate} plate={summary?.plate_display ?? plate} />
       {reports.length > 0 && (
         <section className="space-y-3">
           <TripLogNotice />
@@ -64,9 +66,11 @@ async function PlateResult({ params }: { params: PageProps<'/plate/[plate]'>['pa
           ))}
         </section>
       )}
-      <Button variant="ghost" href={`/review?plate=${plate}`} className="w-full">
-        Dispute or Request Review
-      </Button>
+      {reports.length > 0 && (
+        <Button variant="ghost" href={`/review?plate=${plate}`} className="w-full">
+          Dispute or Request Review
+        </Button>
+      )}
       <div className="sticky bottom-[var(--tabbar-h,0px)] z-10 -mx-4 border-t border-line bg-bg px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <Button variant="report" href={`/report?plate=${plate}`} className="w-full">
           Report a ride
